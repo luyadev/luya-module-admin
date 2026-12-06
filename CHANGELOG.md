@@ -3,6 +3,11 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 5.0.7 (in progress)
+
++ Fixed the label of the `user_agent` attribute in `luya\admin\models\UserLogin`, which was defined for a non-existent `user_agen` attribute.
++ Fixed PHPDoc types for IDEs and static analysis: the relation getters `luya\admin\models\StorageImage::getFile()`, `luya\admin\models\StorageFilterChain::getEffect()` and `luya\admin\traits\TaggableTrait::getTags()` return `yii\db\ActiveQuery` of the related model, the missing `$is_system` property of `luya\admin\models\Config` and `$cookie_token` property of `luya\admin\models\User` were added, and the boolean flags of `luya\admin\models\Config`, `luya\admin\models\Lang`, `luya\admin\models\ProxyMachine`, `luya\admin\models\StorageFile` and `luya\admin\models\UserLogin` are typed as `int|bool`, since PostgreSQL returns boolean columns as `bool`.
+
 ## 5.0.6 (27. November 2026)
 
 + Fixed an SQL injection in the NgRest export action (`luya\admin\ngrest\base\Api::actionExport()`): the requested `attributes` were passed unchecked into the SELECT of the export query. Only the attributes the export dialog offers (`ngRestExport()` or the model attributes) are now accepted, other requests are rejected with a `400 Bad Request`. The export `type` is compared strictly.

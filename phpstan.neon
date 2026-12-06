@@ -1,3 +1,6 @@
+includes:
+  - vendor/mspirkov/yii2-phpstan/extension.neon
+
 parameters:
   level: 0
   paths:
@@ -5,3 +8,34 @@ parameters:
   bootstrapFiles:
     - vendor/yiisoft/yii2/Yii.php
   tmpDir: .tmp
+  mspirkovYii2:
+    enableAllRules: false
+    enableValidationRules: true
+    aliases:
+      '@admin': src
+    yiiAppTypes:
+      -
+        paths:
+          - src/commands
+          - src/importers
+        type: luya\console\Application
+        nullable: false
+      -
+        paths:
+          - src/apis
+          - src/assets
+          - src/aws
+          - src/controllers
+          - src/views
+        type: luya\web\Application
+        nullable: false
+      -
+        paths:
+          - src
+        type: luya\console\Application|luya\web\Application
+        nullable: false
+  ignoreErrors:
+    # TODO: Remove after upgrading to Yii 2.0.56. Earlier versions declare `@property Sort|bool $sort` and
+    # `@property Pagination|false $pagination`, although setSort() and setPagination() also accept a config array.
+    -
+      message: '#^Object option "(sort|pagination)" for yii\\data\\ActiveDataProvider must be .+, array(<.+>)? given\.$#'

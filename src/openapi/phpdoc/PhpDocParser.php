@@ -53,7 +53,7 @@ class PhpDocParser
             }
             $row = ltrim($row, "* ");
 
-            if (substr($row, 0, 1) == '@') {
+            if (str_starts_with($row, '@')) {
                 if (StringHelper::startsWith($row, '@param') || StringHelper::startsWith($row, '@property')) {
                     preg_match("/^(@[a-z]+)\s+([^\s]+)\s+([^\s]+)\s*(.*)$/", $row, $matches, 0, 0);
                     unset($matches[0]);

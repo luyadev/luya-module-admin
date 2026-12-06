@@ -31,6 +31,7 @@ use luya\traits\RegistryTrait;
  *
  * @property string $name
  * @property string $value
+ * @property int|bool $is_system
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0
