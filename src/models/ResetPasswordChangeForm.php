@@ -12,7 +12,7 @@ class ResetPasswordChangeForm extends Model
     {
         return [
             [['password'], 'required'],
-            [['password'], 'string', 'min' => '8'],
+            [['password'], 'string', 'min' => 8],
         ];
     }
 

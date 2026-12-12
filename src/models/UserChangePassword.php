@@ -48,7 +48,7 @@ class UserChangePassword extends Model
     {
         return [
             [['oldpass', 'newpass', 'newpassrepeat'], 'required'],
-            [['newpass'], 'string', 'min' => '8'],
+            [['newpass'], 'string', 'min' => 8],
             [['newpass'], 'compare', 'compareAttribute' => 'newpassrepeat'],
         ];
     }

@@ -29,6 +29,7 @@ use yii\web\IdentityInterface;
  * @property string $email
  * @property string $password
  * @property string $password_salt
+ * @property string|null $cookie_token
  * @property string $auth_token
  * @property integer $is_deleted
  * @property string $secure_token

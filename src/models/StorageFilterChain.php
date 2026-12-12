@@ -98,7 +98,7 @@ final class StorageFilterChain extends ActiveRecord
     /**
      * StorageEffect Active Query.
      *
-     * @return \luya\admin\models\StorageEffect
+     * @return \yii\db\ActiveQuery<StorageEffect>
      */
     public function getEffect()
     {
