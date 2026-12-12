@@ -56,7 +56,7 @@
         "friendsofphp/php-cs-fixer": "^3.2",
         "phpstan/phpstan": "^2.4",
         "rector/rector": "^2.9",
-        "mspirkov/yii2-phpstan": "^0.21.1"
+        "mspirkov/yii2-phpstan": "^0.22.0"
     },
     "suggest": {
         "cebe/php-openapi": "Is required in order to generate the OpenAPI File."
