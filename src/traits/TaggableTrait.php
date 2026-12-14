@@ -48,7 +48,7 @@ trait TaggableTrait
     /**
      * Returns all related tag for the current active record item.
      *
-     * @return \luya\admin\models\Tag An active record array from tag models
+     * @return \yii\db\ActiveQuery<Tag>
      */
     public function getTags()
     {

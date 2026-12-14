@@ -147,7 +147,7 @@ class ClientBuild extends BaseObject
 
         foreach ($filters as $filter) {
             $exclude = false;
-            if (substr($filter, 0, 1) == "!") {
+            if (str_starts_with($filter, "!")) {
                 $exclude = true;
                 $skip = false;
 

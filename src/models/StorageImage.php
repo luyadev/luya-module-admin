@@ -165,7 +165,7 @@ class StorageImage extends NgRestModel
     }
 
     /**
-     * @return StorageFile
+     * @return \yii\db\ActiveQuery<StorageFile>
      */
     public function getFile()
     {

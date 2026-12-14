@@ -17,8 +17,8 @@ use Yii;
  * @property integer $id
  * @property string $name
  * @property string $short_code
- * @property integer $is_default
- * @property integer $is_deleted
+ * @property int|bool $is_default
+ * @property int|bool $is_deleted
  *
  * @author Basil Suter <basil@nadar.io>
  * @since 1.0.0

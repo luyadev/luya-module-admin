@@ -13,7 +13,7 @@ use yii\db\ActiveRecord;
  * @property int $timestamp_create
  * @property string $auth_token
  * @property string $ip
- * @property int|null $is_destroyed
+ * @property int|bool|null $is_destroyed
  * @property string|null $user_agent {@since 3.0.0}
  *
  * @author Basil Suter <basil@nadar.io>
@@ -89,7 +89,7 @@ final class UserLogin extends ActiveRecord
             'auth_token' => 'Auth Token',
             'ip' => 'Ip',
             'is_destroyed' => 'Is Destroyed',
-            'user_agen' => 'User Agent',
+            'user_agent' => 'User Agent',
         ];
     }
 }

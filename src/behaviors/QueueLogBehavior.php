@@ -56,6 +56,7 @@ class QueueLogBehavior extends Behavior
      */
     public function beforeExec(ExecEvent $event)
     {
+        // @phpstan-ignore mspirkovYii2.activeRecordConditionValidation (yii2-queue declares the job ID as string|null)
         $log = QueueLog::findOne(['queue_id' => $event->id]);
 
         if ($log) {
@@ -68,6 +69,7 @@ class QueueLogBehavior extends Behavior
      */
     public function afterExec(ExecEvent $event)
     {
+        // @phpstan-ignore mspirkovYii2.activeRecordConditionValidation (yii2-queue declares the job ID as string|null)
         $log = QueueLog::findOne(['queue_id' => $event->id]);
 
         if ($log) {
@@ -80,6 +82,7 @@ class QueueLogBehavior extends Behavior
      */
     public function afterError(ExecEvent $event)
     {
+        // @phpstan-ignore mspirkovYii2.activeRecordConditionValidation (yii2-queue declares the job ID as string|null)
         $log = QueueLog::findOne(['queue_id' => $event->id]);
 
         /** @var \Exception $err */

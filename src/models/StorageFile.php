@@ -30,7 +30,7 @@ use yii\db\ActiveRecord;
  * @property integer $update_timestamp
  * @property integer $file_size
  * @property integer $upload_user_id
- * @property integer $is_deleted
+ * @property int|bool $is_deleted
  * @property integer $passthrough_file
  * @property string $passthrough_file_password
  * @property integer $passthrough_file_stats
