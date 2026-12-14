@@ -28,12 +28,12 @@
         "issues": "https://github.com/luyadev/luya-module-admin/issues"
     },
     "require": {
-        "php": ">=8.0",
+        "php": ">=8.2",
         "luyadev/luya-core": "^2.2",
         "yiisoft/yii2-imagine": "^2.1",
         "yiisoft/yii2-queue": "^2.3.6",
         "flowjs/flow-php-server": "^1.0",
-        "bizley/jwt": "^3.3",
+        "bizley/jwt": "^4.2",
         "robthree/twofactorauth": "^1.7"
     },
     "require-dev": {
@@ -84,7 +84,7 @@
             "enabled": false
         },
         "platform": {
-            "php": "8.1"
+            "php": "8.2"
         },
         "allow-plugins": {
             "yiisoft/yii2-composer": true,

@@ -3,8 +3,12 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
-## 5.0.7 (in progress)
+## 6.0.0 (in progress)
 
+> **Check the [UPGRADE document](UPGRADE.md) to read more about breaking changes.**
+
++ The JWT component now uses `bizley/jwt` 4.2 with `lcobucci/jwt` 5 instead of `bizley/jwt` 3 with `lcobucci/jwt` 4. All `lcobucci/jwt` 4 releases are affected by a security advisory (PKSA-gxrx-sxdy-684f), so Composer refused to install `bizley/jwt` 3 and `composer update` failed. The fixed `lcobucci/jwt` releases require PHP 8.2.
++ Support for PHP 8.0 and 8.1 has been discontinued. The minimum required PHP version is now **8.2**.
 + Fixed the label of the `user_agent` attribute in `luya\admin\models\UserLogin`, which was defined for a non-existent `user_agen` attribute.
 + Fixed PHPDoc types for IDEs and static analysis: the relation getters `luya\admin\models\StorageImage::getFile()`, `luya\admin\models\StorageFilterChain::getEffect()` and `luya\admin\traits\TaggableTrait::getTags()` return `yii\db\ActiveQuery` of the related model, the missing `$is_system` property of `luya\admin\models\Config` and `$cookie_token` property of `luya\admin\models\User` were added, and the boolean flags of `luya\admin\models\Config`, `luya\admin\models\Lang`, `luya\admin\models\ProxyMachine`, `luya\admin\models\StorageFile` and `luya\admin\models\UserLogin` are typed as `int|bool`, since PostgreSQL returns boolean columns as `bool`.
 

@@ -4,6 +4,7 @@ namespace luya\admin\tests\admin\base;
 
 use admintests\AdminTestCase;
 use bizley\jwt\JwtHttpBearerAuth;
+use luya\admin\tests\data\models\JwtModel;
 use luya\helpers\ArrayHelper;
 
 class JwtHttpBearerAuthTest extends AdminTestCase
@@ -69,6 +70,13 @@ class JwtHttpBearerAuthTest extends AdminTestCase
         $_SERVER['HTTP_Authorization'] = 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
         $filter = new JwtHttpBearerAuth();
         $this->assertNull($filter->authenticate($this->app->adminuser, $this->app->request, $this->app->response));
+    }
+
+    public function testGeneratedTokenIsAccepted()
+    {
+        $token = $this->app->jwt->generateToken(new JwtModel());
+
+        $this->assertNotNull((new JwtHttpBearerAuth())->processToken($token));
     }
 
     public function testUserModelAuth()

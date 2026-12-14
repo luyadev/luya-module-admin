@@ -2,6 +2,11 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## from 5.x to 6.0
+
++ The minimum required PHP version is now 8.2.
++ The JWT component uses `bizley/jwt` 4 and `lcobucci/jwt` 5. `luya\admin\base\JwtIdentityInterface::loginByJwtToken()` still receives a `Lcobucci\JWT\Token\Plain` token, and `$token->claims()->get('uid')` works as before. If your own code uses the `bizley/jwt` or `lcobucci/jwt` API directly, check their upgrade notes ([bizley/jwt 4.0.0](https://github.com/bizley/yii2-jwt/releases/tag/4.0.0), [lcobucci/jwt v4 to v5](https://lcobucci-jwt.readthedocs.io/en/stable/upgrading/)). `lcobucci/clock` is no longer installed with them: require it in your project if you use it.
+
 ## from 4.x to 5.0
 
 + Support for PHP 7.x has been discontinued. The minimum required PHP version is now 8.0.
