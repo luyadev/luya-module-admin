@@ -6,6 +6,9 @@ This document will help you upgrading from a LUYA admin module version into anot
 
 + The minimum required PHP version is now 8.2.
 + The JWT component uses `bizley/jwt` 4 and `lcobucci/jwt` 5. `luya\admin\base\JwtIdentityInterface::loginByJwtToken()` still receives a `Lcobucci\JWT\Token\Plain` token, and `$token->claims()->get('uid')` works as before. If your own code uses the `bizley/jwt` or `lcobucci/jwt` API directly, check their upgrade notes ([bizley/jwt 4.0.0](https://github.com/bizley/yii2-jwt/releases/tag/4.0.0), [lcobucci/jwt v4 to v5](https://lcobucci-jwt.readthedocs.io/en/stable/upgrading/)). `lcobucci/clock` is no longer installed with them: require it in your project if you use it.
++ The JWT component rejects tokens with an invalid signature and expired tokens. In 5.x the `exp` claim was not checked, so tokens never expired in practice. Right after the upgrade every token whose `exp` has passed is rejected: with the default `expireTime`, every token issued more than 60 hours before. Make sure your clients log in again after a 401.
++ `luya\admin\components\Jwt::$expireTime` is now applied in seconds instead of minutes, so with the default of `3600` new tokens are valid for 1 hour (5.x: 60 hours). If you set it with minutes in mind, multiply it by 60; to keep the 5.x lifetime of the default, set it to `216000`.
++ `luya\admin\components\Jwt::$key` must be at least 32 characters (256 bits) for HS256. The key is now also used to verify tokens, so with a shorter key every token is rejected and the warning "Key provided is shorter than 256 bits" is logged.
 
 ## from 4.x to 5.0
 

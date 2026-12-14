@@ -79,6 +79,35 @@ class JwtHttpBearerAuthTest extends AdminTestCase
         $this->assertNotNull((new JwtHttpBearerAuth())->processToken($token));
     }
 
+    public function testTokenWithForgedSignatureIsRejected()
+    {
+        [$header, $payload] = explode('.', $this->app->jwt->generateToken(new JwtModel()));
+        $forged = $header . '.' . $payload . '.' . rtrim(strtr(base64_encode(str_repeat('x', 32)), '+/', '-_'), '=');
+
+        $this->assertNull((new JwtHttpBearerAuth())->processToken($forged));
+    }
+
+    public function testExpiredTokenIsRejected()
+    {
+        $config = $this->app->jwt->getConfiguration();
+        $token = $this->app->jwt->getBuilder()
+            ->issuedBy('foobarhost')
+            ->permittedFor('luya.io')
+            ->expiresAt(new \DateTimeImmutable('-1 minute'))
+            ->getToken($config->signer(), $config->signingKey())
+            ->toString();
+
+        $this->assertNull((new JwtHttpBearerAuth())->processToken($token));
+    }
+
+    public function testExpireTimeIsInSeconds()
+    {
+        $token = $this->app->jwt->getParser()->parse($this->app->jwt->generateToken(new JwtModel()));
+        $claims = $token->claims();
+
+        $this->assertSame(3600, $claims->get('exp')->getTimestamp() - $claims->get('iat')->getTimestamp());
+    }
+
     public function testUserModelAuth()
     {
         $_SERVER['HTTP_Authorization'] = 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsImp0aSI6IjEifQ.eyJpc3MiOiJodHRwOlwvXC9sb2NhbGhvc3Q6ODA4MCIsImF1ZCI6Imh0dHA6XC9cL2xvY2FsaG9zdDo4MDgwIiwianRpIjoiMSIsImlhdCI6MTU2NjQ4MjAxMSwiZXhwIjoxNTY2NDg1NjExLCJ1aWQiOiIxIn0.587xedNWYrOeZeurcJkkG4_S1YPyczFEOE_zBnIuTMo';

@@ -4,10 +4,12 @@ namespace luya\admin\components;
 
 use bizley\jwt\Jwt as JwtJwt;
 use Lcobucci\JWT\Validation\Constraint\IssuedBy;
+use Lcobucci\JWT\Validation\Constraint\LooseValidAt;
 use Lcobucci\JWT\Validation\Constraint\PermittedFor;
 use luya\admin\base\JwtIdentityInterface;
 use luya\admin\models\ApiUser;
 use luya\helpers\ObjectHelper;
+use Psr\Clock\ClockInterface;
 use Yii;
 use yii\base\InvalidConfigException;
 
@@ -15,12 +17,13 @@ use yii\base\InvalidConfigException;
  * The Jwt component.
  *
  * To successful configure the jwt component {{Jwt::$key}}, {{Jwt::$apiUserEmail}} and {{Jwt::$identityClass}} can not be null.
+ * The key signs the tokens with HS256 and must be at least 32 characters long.
  *
  * ```php
  * 'components' => [
  *     'jwt' => [
  *          'class' => 'luya\admin\components\Jwt',
- *          'key' => 'MySecretJwtKey',
+ *          'key' => 'a-random-secret-of-at-least-32-characters',
  *          'apiUserEmail' => 'jwtapiuser@luya.io',
  *          'identityClass' => 'app\modules\myadminmodule\models\User',
  *     ],
@@ -80,7 +83,7 @@ class Jwt extends JwtJwt
     public $identityClass;
 
     /**
-     * @var integer The default expire time when using {{generateToken()}} method.
+     * @var integer The default expire time in seconds when using {{generateToken()}} method.
      */
     public $expireTime = 3600; // 1 hour
 
@@ -108,11 +111,20 @@ class Jwt extends JwtJwt
         if (!$this->apiUserEmail || !$this->identityClass || !$this->key) {
             throw new InvalidConfigException("The attributes apiUserEmail, identityClass and key can not be empty.");
         }
+        parent::init();
+        // after parent::init(), as the signature constraint needs the built configuration
         $this->validationConstraints = [
+            $this->getSignedWithConstraint(),
+            // the leeway tolerates small clock differences between the servers issuing and validating tokens
+            new LooseValidAt(new class () implements ClockInterface {
+                public function now(): \DateTimeImmutable
+                {
+                    return new \DateTimeImmutable();
+                }
+            }, new \DateInterval('PT30S')),
             new PermittedFor($this->getAudience()),
             new IssuedBy($this->getIssuer()),
         ];
-        parent::init();
     }
 
     private function getAudience()
@@ -159,7 +171,7 @@ class Jwt extends JwtJwt
             ->identifiedBy($user->getId())
             ->withClaim('uid', $user->getId())
             ->issuedAt($now)
-            ->expiresAt($now->modify('+'.$this->expireTime . ' minutes'))
+            ->expiresAt($now->modify('+'.$this->expireTime . ' seconds'))
             ->getToken(
                 $this->getConfiguration()->signer(),
                 $this->getConfiguration()->signingKey()
