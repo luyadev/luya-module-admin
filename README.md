@@ -34,7 +34,7 @@ For the installation of modules Composer is required.
 composer require luyadev/luya-module-admin
 ```
 
-> Minum PHP Version 7.4 is required for `luya-module-admin`
+> Minimum PHP version 8.2 is required for `luya-module-admin`
 
 ### Configuration 
 
