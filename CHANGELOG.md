@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 6.0.1 (21. December 2026)
+
++ [#767](https://github.com/luyadev/luya-module-admin/pull/767) Updated the development dependency `mspirkov/yii2-phpstan` to 1.0 and removed the PHPStan ignore rule for the `sort` and `pagination` options of `ActiveDataProvider`, which Yii 2.0.56 types correctly.
+
 ## 6.0.0 (14. December 2026)
 
 > **Check the [UPGRADE document](UPGRADE.md) to read more about breaking changes.**
