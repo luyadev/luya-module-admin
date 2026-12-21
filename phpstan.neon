@@ -34,8 +34,3 @@ parameters:
           - src
         type: luya\console\Application|luya\web\Application
         nullable: false
-  ignoreErrors:
-    # TODO: Remove after upgrading to Yii 2.0.56. Earlier versions declare `@property Sort|bool $sort` and
-    # `@property Pagination|false $pagination`, although setSort() and setPagination() also accept a config array.
-    -
-      message: '#^Object option "(sort|pagination)" for yii\\data\\ActiveDataProvider must be .+, array(<.+>)? given\.$#'
