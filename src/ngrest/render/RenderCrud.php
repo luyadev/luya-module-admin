@@ -508,6 +508,12 @@ class RenderCrud extends Render implements ViewContextInterface, RenderCrudInter
      * OLD
      */
 
+    // Both actions require API Update before the handler checks the configured level.
+    private function canUseItemAction($level)
+    {
+        return $this->can(Auth::CAN_UPDATE) && $this->can((int) $level);
+    }
+
     private $_buttons;
 
     /**
@@ -552,7 +558,7 @@ class RenderCrud extends Render implements ViewContextInterface, RenderCrudInter
 
         // get all activeWindows assign to the crud
         foreach ($this->getActiveWindows() as $hash => $config) {
-            if ((isset($config['objectConfig']['permissionLevel']) && $config['objectConfig']['permissionLevel'] == '') || $this->can($config['objectConfig']['permissionLevel'] ?? Auth::CAN_UPDATE)) {
+            if ($this->canUseItemAction($config['objectConfig']['permissionLevel'] ?? Auth::CAN_UPDATE)) {
                 $buttons[] = [
                     'ngShow' => $this->listContextVariablize($config['objectConfig']['condition'] ?? ''),
                     'ngClick' => 'getActiveWindow(\''.$hash.'\', '.$this->getCompositionKeysForButtonActions('item').')',
@@ -563,7 +569,7 @@ class RenderCrud extends Render implements ViewContextInterface, RenderCrudInter
         }
         // add active buttons.
         foreach ($this->config->getActiveButtons() as $btn) {
-            if (($btn['permissionLevel'] == '') || ($btn['permissionLevel'] !== '' && $this->can($btn['permissionLevel']))) {
+            if ($this->canUseItemAction($btn['permissionLevel'])) {
                 $buttons[] = [
                     'ngShow' => $this->listContextVariablize($btn['condition']),
                     'ngClick' => "callActiveButton('{$btn['hash']}', ".$this->getCompositionKeysForButtonActions('item').", \$event)",

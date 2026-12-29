@@ -159,6 +159,23 @@ class ApiPermissionTest extends AdminModelTestCase
         }
     }
 
+    public function testCustomControlsRequireUpdateAndTheirConfiguredLevel()
+    {
+        foreach ([[false, true], [true, false], [true, true]] as [$update, $delete]) {
+            $this->runScope([false, $update, $delete], function (PermissionScope $scope) use ($update, $delete) {
+                $scope->createAndAllowApi('api-admin-group');
+                $this->app->set('auth', ['class' => Auth::class]);
+                $this->app->set('adminmenu', ['class' => AdminMenu::class]);
+                $html = $scope->runControllerAction(new PermissionItemController('item', $this->app->getModule('permission')), 'index');
+                $this->assertSame($delete, str_contains($html, 'sendActiveSelection(1)'));
+                $this->assertSame($update, str_contains($html, sha1(PermissionWindow::class)));
+                $this->assertSame($update, str_contains($html, sha1(PermissionButton::class)));
+                $this->assertSame($update && $delete, str_contains($html, sha1(DeletePermissionWindow::class)));
+                $this->assertSame($update && $delete, str_contains($html, sha1(DeletePermissionButton::class)));
+            });
+        }
+    }
+
     public function testTruncateAsksTheApi()
     {
         $this->runScope([], function (PermissionScope $scope, RefusingItemApi $api) {
