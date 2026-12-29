@@ -20,6 +20,10 @@ class TruncateAction extends Action
      */
     public function run()
     {
+        if ($this->checkAccess) {
+            call_user_func($this->checkAccess, $this->id);
+        }
+
         $class = $this->modelClass;
         $class::getDb()->createCommand()->truncateTable($class::tableName())->execute();
         Yii::$app->getResponse()->setStatusCode(204);

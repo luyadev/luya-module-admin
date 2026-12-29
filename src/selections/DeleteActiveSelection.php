@@ -2,6 +2,7 @@
 
 namespace luya\admin\selections;
 
+use luya\admin\components\Auth;
 use luya\admin\ngrest\base\ActiveSelection;
 
 /**
@@ -23,6 +24,11 @@ class DeleteActiveSelection extends ActiveSelection
      * {@inheritDoc}
      */
     public $icon = 'delete';
+
+    /**
+     * {@inheritDoc}
+     */
+    public $permissionLevel = Auth::CAN_DELETE;
 
     /**
      * @var string The success message to display.

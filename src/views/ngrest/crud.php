@@ -165,7 +165,7 @@ $filters = Angular::optionsArrayInput($filters);
                 <table class="table table-hover table-align-middle table-striped table-crud">
                     <thead class="thead-default">
                         <tr>
-                        <?php if ($hasActiveSelections): ?>
+                        <?php if ($activeSelections): ?>
                             <th></th>
                             <?php endif; ?>
                             <?php foreach ($config->getPointer('list') as $item): if ($this->context->isHiddenInList($item)): continue; endif; ?>
@@ -209,7 +209,7 @@ $filters = Angular::optionsArrayInput($filters);
                             <?php endforeach; ?>
                         </tr>
                         <tr ng-repeat="(k, item) in items track by k" ng-show="viewToggler[key]" <?php if ($isInline && !$relationCall && $modelSelection): ?>ng-class="{'crud-selected-row': getRowPrimaryValue(item) == <?= $modelSelection?>}"class="crud-selectable-row"<?php endif; ?>>
-                            <?php if ($hasActiveSelections): ?>
+                            <?php if ($activeSelections): ?>
                             <td
                                 width="45"
                             >
@@ -262,9 +262,9 @@ foreach ($config->getPointer('list') as $item): if ($this->context->isHiddenInLi
                 </table>
             </div>
             <div ng-show="data.listArray.length == 0" class="p-3 text-muted"><?= Module::t('ngrest_crud_empty_row'); ?></div>
-            <?php if ($hasActiveSelections): ?>
+            <?php if ($activeSelections): ?>
                 <div class="mx-2 mt-3">
-                <?php foreach ($config->getActiveSelections() as $buttonIndex => $selectionButtons): ?>
+                <?php foreach ($activeSelections as $buttonIndex => $selectionButtons): ?>
                     <button 
                         ng-disabled="selectedItems.length==0"
                         type="button" 

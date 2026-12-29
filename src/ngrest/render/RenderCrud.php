@@ -120,7 +120,7 @@ class RenderCrud extends Render implements ViewContextInterface, RenderCrudInter
             'config' => $this->config,
             'isInline' => $this->getIsInline(),
             'modelSelection' => $this->getModelSelection(),
-            'hasActiveSelections' => count($this->config->getActiveSelections()),
+            'activeSelections' => array_filter($this->config->getActiveSelections(), fn ($selection) => $this->can($selection->permissionLevel)),
             'relationCall' => $this->getRelationCall(), // this is currently only used for the crud relation view file, there for split the RenderCrud into two sepeare renderes.
             'currentMenu' => $currentMenu,
             'downloadAttributes' => $this->generateDownloadAttributes(),
