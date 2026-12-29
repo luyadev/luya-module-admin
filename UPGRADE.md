@@ -4,11 +4,15 @@ This document will help you upgrading from a LUYA admin module version into anot
 
 ## 6.0.3
 
-Update the admin module to 5.0.8 or later on 5.x, or 6.0.3 or later on 6.x. If you use the CMS module, update `luyadev/luya-module-cms` to 5.1.3 or later in the same step: with an older CMS module, scheduling the visibility of pages and blocks is refused.
+Update the admin module to 5.0.8 or later on 5.x, or 6.0.3 or later on 6.x. If you use the CMS module, update `luyadev/luya-module-cms` to 5.1.3 or later in the same step. Composer excludes older CMS versions because they cannot schedule visibility changes with this admin.
+
+If you are upgrading from before admin 5.0.7 or 6.0.2, first follow the [login and cookie instructions for 5.x](https://github.com/luyadev/luya-module-admin/blob/5.0.8/UPGRADE.md#507) or [for 6.x](https://github.com/luyadev/luya-module-admin/blob/6.0.3/UPGRADE.md#602). Use your existing lock file. Update core to 2.3.4 or later and update Yii in the same step. Omit `luyadev/luya-module-cms` on sites without CMS.
 
 ```sh
-composer update luyadev/luya-module-admin luyadev/luya-module-cms
+composer update luyadev/luya-module-admin luyadev/luya-module-cms luyadev/luya-core:^2.3.4 yiisoft/yii2
 ```
+
+Verify the resolved versions in `composer.lock` before deployment. You need admin 5.0.8 or later on 5.x or 6.0.3 or later on 6.x, CMS 5.1.3 or later if installed, core 2.3.4 or later and the updated Yii package.
 
 There are no migrations and no new permissions. Groups keep their permissions, but the apis now check them in more places. The admin signs a user out when a request is refused, so check that your groups have the permissions for the work they do. **Check the pending entries of the scheduler** (table `admin_scheduler`, `is_done = 0`) before you update and delete the ones you do not know.
 
@@ -24,11 +28,11 @@ Check these points in your own modules:
   ```
 
 + **Standard actions.** `index`, `view`, `create`, `update` and `delete` of a `RestActiveController` require the matching permission as soon as the api is part of the permissions (`extendPermissionApis()` or the menu). A different level can be set in `actionPermissions()`.
-+ **Your own actions.** Actions you added to an api or a `RestController` are still open for every signed in admin user if they do not declare a permission. Declare them with `actionPermissions()`, `extendPermissionApis()`, `extendPermissionRoutes()` or `permissionRoute()`.
-+ **Active selections.** They require the update permission. Set `'permissionLevel' => Auth::CAN_VIEW` for a selection which does not change anything, for example a download.
-+ **Active windows and buttons.** They require the level of `permissionLevel` in every request and call `checkAccess('update', $model)`. A callback can only be called for a window which has been opened before.
-+ **`checkAccess()`.** If you override this method, it is now also called with `list` (services, search, filter, relations and export), `update` (windows, buttons and selections) and `truncate`.
-+ **Relations.** The api of a relation only answers for relations which point to its own model.
++ **Your own actions.** The defaults for custom actions have not changed. An action without a declared permission can still be open to every signed-in admin. For a `RestActiveController`, register the API in the menu or `extendPermissionApis()` and set the level for each custom action in `actionPermissions()`. Registration alone does not assign a level to a custom action. For a `RestController`, map the action in `permissionRoute()` to a route registered in the menu or `extendPermissionRoutes()`.
++ **Active selections.** Users need View and the configured `permissionLevel`. The default is Update. The built-in delete selection requires View and Delete. You can set `'permissionLevel' => Auth::CAN_VIEW` for a read-only selection. Even then, the API calls `checkAccess('update', $model)` for each selected record.
++ **Active windows and buttons.** Both need API Update in addition to the configured `permissionLevel`, even for a custom View or Delete level. They also call `checkAccess('update', $model)`. Open the window before making callbacks and retain its session state for the same item.
++ **Custom overrides.** Check your `checkAccess()` implementation for `list` (services, search, filter, relations and export), `update` (windows, buttons, selections and scheduler eligibility) and `truncate`. Review which attributes are safe for scheduled updates and any module-specific `canSchedule()` rules.
++ **Relations.** The relation must point to the API's own model. If you configured an endpoint alias, it must match the target model's canonical `ngRestApiEndpoint()`.
 + **Views of active windows.** The user interface compiles the html of a window. Encode stored values with `Html::encode()` and add the attribute `ng-non-bindable` to the element which contains them. The `DetailViewActiveWindow` does this for the whole table, AngularJS directives in a `raw` attribute are not compiled anymore.
 
 ## 6.0.2
