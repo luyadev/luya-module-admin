@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
-## 5.0.7 (in progress)
+## 5.0.7 (30. December 2026)
 
 + Security fixes for remembered admin logins and second-factor verification. Device keys and authentication tokens must be non-empty strings and match exactly. Remembered login requires cookie validation with a site-specific key. See the [upgrade notes](UPGRADE.md) before deployment.
 + Security fix for sites using the `jwt` component: a token is only accepted if it is signed with the configured `key`. Affected since 4.5.0, fixed in 6.0.0 as well.
