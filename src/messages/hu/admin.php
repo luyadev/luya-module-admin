@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Hatások',
     'menu_images_item_filters' => 'Szűrők',
     'dashboard_title' => 'Üdvözlöm.',
+    'dashboard_cookie_key_warning' => 'A bejelentkezés megjegyzése ki van kapcsolva. Engedélyezze a sütik ellenőrzését, és állítson be privát kulcsot a request.cookieValidationKey értékeként a configs/env.php fájlban.',
     'dashboard_text' => 'A képernyő tetején található fő navigációs modulok között válthat.<br />A bal oldali navigáció hozzáférést biztosít a kiválasztott modul funkcióihoz.',
     'layout_select_file' => 'Válassza ki a fájlt',
     'layout_deleted_file' => 'Szűrőt nem lehet alkalmazni, mert az eredeti fájlt törölték. Töltsön fel vagy válasszon ki egy új fájlt a szűrő alkalmazásához.',

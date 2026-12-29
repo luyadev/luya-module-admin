@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Efeitos',
     'menu_images_item_filters' => 'Filtros',
     'dashboard_title' => 'Bem-vindo.',
+    'dashboard_cookie_key_warning' => 'O início de sessão persistente está desativado. Ative a validação de cookies e defina uma chave privada para request.cookieValidationKey em configs/env.php.',
     'dashboard_text' => 'Você pode alternar entre os módulos na navegação principal na parte superior da tela.<br /> A navegação lateral à esquerda dá acesso às funções do módulo selecionado.',
     'layout_select_file' => 'Escolha o arquivo',
     'layout_deleted_file' => 'Você não pode aplicar um filtro porque o arquivo original foi excluído. Envie ou escolha um novo arquivo para aplicar um filtro',

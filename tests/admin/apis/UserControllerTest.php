@@ -5,6 +5,7 @@ namespace luya\admin\tests\admin\apis;
 use admintests\AdminModelTestCase;
 use luya\admin\apis\UserController;
 use luya\admin\components\Auth;
+use luya\admin\models\User;
 use luya\admin\models\UserDevice;
 use luya\admin\Module;
 use luya\helpers\FileHelper;
@@ -17,6 +18,21 @@ use yii\web\NotFoundHttpException;
 
 class UserControllerTest extends AdminModelTestCase
 {
+    public function testInvalidEmailVerificationToken()
+    {
+        $this->createAdminLangFixture();
+        $this->createAdminUserFixture();
+        $identity = new User();
+        $identity->email_verification_token = sha1('123456');
+        $identity->email_verification_token_timestamp = time();
+        $this->app->adminuser->setIdentity($identity);
+        $controller = new UserController('user', $this->app->getModule('admin'));
+        foreach ([0, 123456, false, null, '', ['123456'], '654321'] as $token) {
+            $this->app->request->bodyParams = ['token' => $token];
+            $this->assertSame(Module::t('account_changeemail_wrongtokenorempty'), $controller->actionChangeEmail()[0]['message']);
+        }
+    }
+
     public function testActionSessionUpdate()
     {
         PermissionScope::run($this->app, function (PermissionScope $scope) {
@@ -78,6 +94,20 @@ class UserControllerTest extends AdminModelTestCase
             $this->expectException(NotFoundHttpException::class);
             $data = $scope->runControllerAction($user, 'remove-device');
         });
+    }
+
+    public function testTwoFactorRegistrationRequiresNonEmptyStrings()
+    {
+        $this->createAdminLangFixture();
+        $this->createAdminUserFixture();
+        $this->app->adminuser->setIdentity(new User());
+        $controller = new UserController('user', $this->app->getModule('admin'));
+        foreach ([0, false, null, '', ['invalid']] as $value) {
+            foreach (['secret', 'verification'] as $field) {
+                $this->app->request->bodyParams = [$field => $value] + ['secret' => 'example', 'verification' => 'invalid'];
+                $this->assertSame(Module::t('user_register_2fa_verification_error'), $controller->actionRegisterTwofa()[0]['message']);
+            }
+        }
     }
 
     public function testTwoFa()

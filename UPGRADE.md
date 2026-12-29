@@ -2,6 +2,33 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 5.0.7
+
+In the installation's **untracked** `configs/env.php`, merge this into the web request settings before `$config->toArray(...)`. Replace the placeholder before deployment with the encoded value of at least 32 random bytes generated once for this installation. Never use the placeholder, LUYA's default or a key copied from documentation. All are public.
+
+```php
+$config->webComponent('request', [
+    'enableCookieValidation' => true,
+    'cookieValidationKey' => '<replace with the private site key>',
+]);
+```
+
+Keep the key outside version control, stable across deployments and identical on all web servers for this installation. Use separate keys for other sites and environments. If you use `getenv('LUYA_COOKIE_VALIDATION_KEY')` instead, first verify that **every web process** receives a non-empty string without printing it. PHP-FPM clears the environment by default. A missing value can make requests that read cookies fail.
+
+Update the admin module to 5.0.7 or later on 5.x, or 6.0.2 or later on 6.x. Update `luyadev/luya-core` to 2.3.4 or later and update Yii as well. Core alone cannot fix admin authentication. On 5.x use this targeted update with your existing lock file. With Composer 2.9 or newer a full `composer update` stops at separate advisories in the JWT packages.
+
+```sh
+composer update 'luyadev/luya-module-admin:^5.0.7' 'luyadev/luya-core:^2.3.4' yiisoft/yii2
+```
+
+Plan migration to 6.x for the separate JWT fixes and review its PHP 8.2 requirement.
+
+With the default key or validation disabled, the admin hides the remember option and ignores remembered logins even if `adminuser.enableAutoLogin` is true. Session login remains available. The dashboard tells administrators with configuration update permission. Set the key before the admin user is initialized. A late bootstrap may leave remembered login off. An explicit opt-out stays off. Browsers without a User-Agent cannot retain a device login.
+
+Pass codes and tokens as strings. Preserve case, whitespace and leading zeros. The site's `remoteToken` setting may still be an integer. Authenticator and backup codes require an enabled account factor with a non-empty secret. Check recovery access before rollout. Custom identities and access-token event handlers must enforce exact comparisons themselves.
+
+Switch servers together. A key change invalidates old signed cookies. Reload open forms and expect remembered users to sign in again. Server sessions may survive. If a public key was used, arrange a sign-out, revoke outstanding admin logins and device keys, expire affected server sessions and review account activity. Check any separate visitor `user` component that enables automatic login. Disable it until it has a private key and strict identity checks. This patch does not delete records or terminate sessions automatically.
+
 ## from 4.x to 5.0
 
 + Support for PHP 7.x has been discontinued. The minimum required PHP version is now 8.0.

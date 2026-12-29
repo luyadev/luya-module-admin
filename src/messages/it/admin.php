@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Effetti',
     'menu_images_item_filters' => 'Filtri',
     'dashboard_title' => 'Benvenuto.',
+    'dashboard_cookie_key_warning' => 'L’accesso persistente è disattivato. Attiva la convalida dei cookie e imposta una chiave privata per request.cookieValidationKey in configs/env.php.',
     'dashboard_text' => 'Puoi cambiare i moduli nella navigazione principale nella parte superiore dello schermo.<br />La navigazione a sinistra ti permette di accedere al menu del modulo selezionato.',
     'layout_select_file' => 'Seleziona file',
     'layout_deleted_file' => 'Non puoi applicare il filtro, perchè il file originale è stato cancellato. Carica o seleziona un nuovo file per applicare un filtro.',

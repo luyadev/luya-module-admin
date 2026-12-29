@@ -2,6 +2,7 @@
 
 namespace luya\admin\apis;
 
+use luya\admin\helpers\Token;
 use luya\admin\models\ProxyBuild;
 use luya\admin\models\ProxyMachine;
 use luya\admin\models\StorageFile;
@@ -72,7 +73,7 @@ class ProxyController extends Controller
             throw new ForbiddenHttpException("Unable to acccess the proxy api.");
         }
 
-        if (sha1($machine->access_token) !== $token) {
+        if (!Token::isNonEmptyString($machine->access_token) || !Token::matches(sha1($machine->access_token), $token)) {
             throw new ForbiddenHttpException("Unable to acccess the proxy api due to invalid token.");
         }
 
@@ -127,6 +128,16 @@ class ProxyController extends Controller
         return $build->getErrors();
     }
 
+    private function findOpenBuild($buildToken): ?ProxyBuild
+    {
+        if (!Token::isNonEmptyString($buildToken)) {
+            return null;
+        }
+
+        $build = ProxyBuild::findOne(['build_token' => $buildToken, 'is_complet' => 0]);
+        return $build && Token::matches($build->build_token, $buildToken) ? $build : null;
+    }
+
     /**
      * Make sure the machine and token are valid.
      *
@@ -137,7 +148,7 @@ class ProxyController extends Controller
      */
     private function ensureBuild($machine, $buildToken)
     {
-        $build = ProxyBuild::findOne(['build_token' => $buildToken, 'is_complet' => 0]);
+        $build = $this->findOpenBuild($buildToken);
 
         if (!$build) {
             throw new ForbiddenHttpException("Unable to find a ProxyBuild for the provided token.");
@@ -252,7 +263,7 @@ class ProxyController extends Controller
      */
     public function actionClose($buildToken)
     {
-        $build = ProxyBuild::findOne(['build_token' => $buildToken, 'is_complet' => 0]);
+        $build = $this->findOpenBuild($buildToken);
 
         if (!$build) {
             throw new ForbiddenHttpException("Unable to find build from token.");

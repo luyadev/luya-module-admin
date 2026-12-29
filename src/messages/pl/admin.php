@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Efekty',
     'menu_images_item_filters' => 'Filtry',
     'dashboard_title' => 'Witamy.',
+    'dashboard_cookie_key_warning' => 'Zapamiętywanie logowania jest wyłączone. Włącz weryfikację plików cookie i ustaw prywatny klucz request.cookieValidationKey w pliku configs/env.php.',
     'dashboard_text' => 'Możesz przełączać się pomiędzy modułami w głównej nawigacji u góry ekranu. <br /> Nawigacja po lewej stronie daje ci dostęp do funkcji wybranego modułu.',
     'layout_select_file' => 'Wybierz plik',
     'layout_deleted_file' => 'Nie można zastosować filtru, ponieważ oryginalny plik został usunięty. Prześlij lub wybierz nowy plik, aby zastosować filtr. ',

@@ -39,6 +39,7 @@ return [
     'menu_images_item_effects' => 'Effets',
     'menu_images_item_filters' => 'Filtres',
     'dashboard_title' => 'Bienvenue !',
+    'dashboard_cookie_key_warning' => 'La connexion persistante est désactivée. Activez la validation des cookies et définissez une clé privée pour request.cookieValidationKey dans configs/env.php.',
     'dashboard_text' => 'Vous pouvez basculer entre les modules dans le menu principal en haut de la page. <br /> La navigation de gauche vous donne accès aux fonctionnalités du module sélectionné.',
     'layout_select_file' => 'Choisir le fichier',
     'layout_deleted_file' => 'Vous ne pouvez pas appliquer de filtre, car le fichier source a été supprimé. Télécharger ou choisir un nouveau fichier pour appliquer un filtre.',

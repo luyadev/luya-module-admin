@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Efek',
     'menu_images_item_filters' => 'Filter',
     'dashboard_title' => 'Selamat datang.',
+    'dashboard_cookie_key_warning' => 'Fitur ingat login dinonaktifkan. Aktifkan validasi cookie dan atur kunci privat request.cookieValidationKey di configs/env.php.',
     'dashboard_text' => 'Anda dapat beralih antar modul di navigasi utama di bagian atas layar. <br /> Navigasi samping ke kiri memberi Anda akses ke fungsi modul yang dipilih.',
     'layout_select_file' => 'Pilih file',
     'layout_deleted_file' => 'Anda tidak dapat menerapkan filter karena file asli telah dihapus. Unggah atau pilih file baru untuk menerapkan filter.',

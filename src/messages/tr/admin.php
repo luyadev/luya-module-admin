@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Efektler',
     'menu_images_item_filters' => 'Filtreler',
     'dashboard_title' => 'Hoş geldiniz.',
+    'dashboard_cookie_key_warning' => 'Oturumu açık tutma özelliği kapalı. Çerez doğrulamasını etkinleştirin ve configs/env.php dosyasında request.cookieValidationKey için özel bir anahtar belirleyin.',
     'dashboard_text' => 'Ekranın en üstündeki ana navigasyondaki modüller arasında geçiş yapabilirsiniz.<br />Sol taraftaki yan navigasyon, seçilen modülün işlevlerine erişmenizi sağlar.',
     'layout_select_file' => 'Dosya seç',
     'layout_deleted_file' => 'Orjinal dosya silingiği için filtre uygulayamazsınız. Filtre uygulamak için dosya yükleyin veya dosya seçin.',

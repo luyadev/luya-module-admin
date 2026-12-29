@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 5.0.7 (in progress)
+
++ Security fixes for remembered admin logins and second-factor verification. Device keys and authentication tokens must be non-empty strings and match exactly. Remembered login requires cookie validation with a site-specific key. See the [upgrade notes](UPGRADE.md) before deployment.
+
 ## 5.0.6 (27. November 2026)
 
 + Fixed an SQL injection in the NgRest export action (`luya\admin\ngrest\base\Api::actionExport()`): the requested `attributes` were passed unchecked into the SELECT of the export query. Only the attributes the export dialog offers (`ngRestExport()` or the model attributes) are now accepted, other requests are rejected with a `400 Bad Request`. The export `type` is compared strictly.

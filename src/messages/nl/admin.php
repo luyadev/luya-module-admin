@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Effecten',
     'menu_images_item_filters' => 'Filters',
     'dashboard_title' => 'Welkom.',
+    'dashboard_cookie_key_warning' => 'Ingelogd blijven is uitgeschakeld. Schakel cookievalidatie in en stel in configs/env.php een privésleutel in voor request.cookieValidationKey.',
     'dashboard_text' => 'U kunt schakelen tussen modules in de hoofdnavigatie aan de bovenkant van het scherm. <br/> De zijnavigatie naar links geeft u toegang tot functies van de geselecteerde module.',
     'layout_select_file' => 'Kies bestand',
     'layout_deleted_file' => 'U kunt geen filter toepassen omdat het oorspronkelijke bestand is verwijderd.  Upload of selecteer een nieuw bestand om een ​​filter toe te passen.',

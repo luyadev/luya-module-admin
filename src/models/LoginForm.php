@@ -2,6 +2,7 @@
 
 namespace luya\admin\models;
 
+use luya\admin\helpers\Token;
 use luya\admin\Module;
 use Yii;
 use yii\base\Model;
@@ -177,7 +178,7 @@ final class LoginForm extends Model
             return false;
         }
 
-        if ($user->secure_token == sha1($token) && $user->secure_token_timestamp >= (time() - $this->secureTokenExpirationTime)) {
+        if (Token::matchesSha1($user->secure_token, $token) && $user->secure_token_timestamp >= (time() - $this->secureTokenExpirationTime)) {
             return $user;
         }
 

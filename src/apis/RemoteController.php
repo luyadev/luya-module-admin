@@ -2,6 +2,7 @@
 
 namespace luya\admin\apis;
 
+use luya\admin\helpers\Token;
 use luya\admin\models\UserOnline;
 use luya\admin\openapi\Generator;
 use luya\admin\openapi\OpenApiGenerator;
@@ -39,7 +40,8 @@ class RemoteController extends Controller
      */
     protected function verifyToken($token)
     {
-        if (empty(Yii::$app->remoteToken) || sha1(Yii::$app->remoteToken) !== $token) {
+        $remoteToken = Yii::$app->remoteToken;
+        if (empty($remoteToken) || (!is_string($remoteToken) && !is_int($remoteToken)) || !Token::matches(sha1((string) $remoteToken), $token)) {
             throw new ForbiddenHttpException('The provided remote token is wrong.');
         }
     }

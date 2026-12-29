@@ -67,6 +67,21 @@ class ProxyControllerTest extends AdminModelTestCase
         $this->app->storage->insertDummyImages();
     }
 
+    public function testCloseRequiresAnExactBuildToken()
+    {
+        $ctrl = new ProxyController('proxy', $this->app->getModule('admin'));
+        foreach ([0, false, null, '', ['token'], 'Token'] as $token) {
+            try {
+                $ctrl->actionClose($token);
+                $this->fail('Expected an invalid build token to be rejected.');
+            } catch (ForbiddenHttpException $e) {
+                $this->assertEquals(0, ProxyBuild::findOne(1)->is_complet);
+            }
+        }
+        $ctrl->actionClose('token');
+        $this->assertEquals(1, ProxyBuild::findOne(1)->is_complet);
+    }
+
     public function testActionImageProviderUnableToFindBuild()
     {
         $ctrl = new ProxyController('proxy', $this->app->getModule('admin'));
