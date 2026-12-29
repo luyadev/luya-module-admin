@@ -28,6 +28,7 @@ use yii\db\ActiveQueryInterface;
 use yii\helpers\Html;
 use yii\helpers\Inflector;
 use yii\web\BadRequestHttpException;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 
 /**
@@ -106,7 +107,7 @@ class Api extends RestActiveController
         }
 
         $this->addActionPermission(Auth::CAN_VIEW, [
-            'index', 'view', 'services', 'search', 'relation-call', 'filter', 'export', 'list', 'toggle-notification',
+            'index', 'view', 'services', 'search', 'relation-call', 'filter', 'export', 'list', 'toggle-notification', 'active-selection',
         ]);
 
         $this->addActionPermission(Auth::CAN_CREATE, [
@@ -511,6 +512,8 @@ class Api extends RestActiveController
      */
     public function actionServices()
     {
+        $this->checkAccess('list');
+
         $settings = [];
         $apiEndpoint = $this->model->ngRestApiEndpoint();
         $userSortSettings = Yii::$app->adminuser->identity->setting->get('ngrestorder.admin/'.$apiEndpoint, false);
@@ -605,6 +608,8 @@ class Api extends RestActiveController
      */
     public function actionSearch($query = null)
     {
+        $this->checkAccess('list');
+
         if (empty($query)) {
             $query = Yii::$app->request->post('query');
         }
@@ -652,9 +657,11 @@ class Api extends RestActiveController
      */
     public function actionRelationCall($arrayIndex, $id, $modelClass, $query = null)
     {
+        $this->checkAccess('list');
+
         $modelClass = base64_decode($modelClass);
 
-        if (!class_exists($modelClass)) {
+        if (!is_subclass_of($modelClass, NgRestModelInterface::class)) {
             throw new InvalidCallException("Unable to find the given class \"$modelClass\".");
         }
 
@@ -670,6 +677,11 @@ class Api extends RestActiveController
 
         if (!$relation) {
             throw new InvalidCallException("Unable to find the given ng rest relation for this index value.");
+        }
+
+        // the permission was checked for this api, therefore only its own model can be returned
+        if ($relation->getApiEndpoint() !== $this->model->ngRestApiEndpoint()) {
+            throw new InvalidCallException("The given ng rest relation belongs to another api.");
         }
 
         $find = $relation->getDataProvider();
@@ -707,6 +719,8 @@ class Api extends RestActiveController
      */
     public function actionFilter($filterName, $query = null)
     {
+        $this->checkAccess('list');
+
         $model = $this->model;
         $filterName = Html::encode($filterName);
         $filtersList = $model->ngRestFilters();
@@ -745,6 +759,9 @@ class Api extends RestActiveController
     public function actionActiveWindowCallback()
     {
         $config = $this->model->getNgRestConfig();
+        $hash = Yii::$app->request->get('activeWindowHash');
+        $this->checkActiveWindowAccess($config, $hash, Yii::$app->session->get($hash));
+
         $render = new RenderActiveWindowCallback();
         $ngrest = new NgRest($config);
 
@@ -758,13 +775,18 @@ class Api extends RestActiveController
      */
     public function actionActiveWindowRender()
     {
+        $config = $this->model->getNgRestConfig();
+        $hash = Yii::$app->request->getBodyParam('activeWindowHash', false);
+        $itemId = Yii::$app->request->getBodyParam('itemId', false);
+        $this->checkActiveWindowAccess($config, $hash, implode(',', (array) $itemId));
+
         // generate ngrest active window
         $render = new RenderActiveWindow();
-        $render->setItemId(Yii::$app->request->getBodyParam('itemId', false));
-        $render->setActiveWindowHash(Yii::$app->request->getBodyParam('activeWindowHash', false));
+        $render->setItemId($itemId);
+        $render->setActiveWindowHash($hash);
 
         // process ngrest render view with config context
-        $ngrest = new NgRest($this->model->getNgRestConfig());
+        $ngrest = new NgRest($config);
 
         return [
             'content' => $ngrest->render($render),
@@ -788,6 +810,8 @@ class Api extends RestActiveController
      */
     public function actionExport()
     {
+        $this->checkAccess('list');
+
         $extension = null;
         $mime = null;
         $header = Yii::$app->request->getBodyParam('header', 1);
@@ -938,6 +962,14 @@ class Api extends RestActiveController
     {
         $model = $this->findModel($id);
 
+        foreach ($model->getNgRestConfig()->getActiveButtons() as $button) {
+            if ($button['hash'] === $hash) {
+                $this->checkPermissionLevel($button['permissionLevel']);
+            }
+        }
+
+        $this->checkAccess('update', $model);
+
         return $model->handleNgRestActiveButton($hash);
     }
 
@@ -965,6 +997,32 @@ class Api extends RestActiveController
 
         $object = $activeSelections[$index];
 
+        $this->checkPermissionLevel($object->permissionLevel);
+
+        foreach ($items as $item) {
+            $this->checkAccess('update', $item);
+        }
+
         return $object->handle($items);
+    }
+
+    /**
+     * Ensure the user has the permission level of the window and the api does not refuse the item.
+     */
+    private function checkActiveWindowAccess(Config $config, $hash, $itemId)
+    {
+        $window = $config->getPointer('aw')[$hash] ?? [];
+        $this->checkPermissionLevel($window['objectConfig']['permissionLevel'] ?? Auth::CAN_UPDATE);
+        $this->checkAccess('update', $this->findModel($itemId));
+    }
+
+    /**
+     * Ensure the user has the permission a window, button or selection requires, the same as when it is displayed.
+     */
+    private function checkPermissionLevel($level)
+    {
+        if (!Yii::$app->adminuser->canApi($this->id, (int) $level)) {
+            throw new ForbiddenHttpException("User is unable to access the API \"{$this->id}\" due to insufficient permissions.");
+        }
     }
 }

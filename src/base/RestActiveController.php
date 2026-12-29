@@ -49,6 +49,17 @@ class RestActiveController extends ActiveController implements UserBehaviorInter
         return [];
     }
 
+    /**
+     * Permissions of the standard rest actions, used when the controller declares none and the api is part of the permission system.
+     */
+    private const STANDARD_PERMISSIONS = [
+        'index' => Auth::CAN_VIEW,
+        'view' => Auth::CAN_VIEW,
+        'create' => Auth::CAN_CREATE,
+        'update' => Auth::CAN_UPDATE,
+        'delete' => Auth::CAN_DELETE,
+    ];
+
     private array $_actionPermissions = [];
 
     /**
@@ -116,9 +127,15 @@ class RestActiveController extends ActiveController implements UserBehaviorInter
             return true;
         }
 
+        $permissions = $this->getActionPermissions();
+
+        if (Yii::$app->auth->isInApiEndpointPermissionTable($this->id)) {
+            $permissions += self::STANDARD_PERMISSIONS;
+        }
+
         // a permission action exists, ensure if user has permission for this action or not:
-        if (array_key_exists($action, $this->getActionPermissions())) {
-            $type = $this->getActionPermissions()[$action];
+        if (array_key_exists($action, $permissions)) {
+            $type = $permissions[$action];
             if (!in_array($type, [false, Auth::CAN_CREATE, Auth::CAN_DELETE, Auth::CAN_UPDATE, Auth::CAN_VIEW], true)) {
                 throw new InvalidConfigException("Invalid type \"$type\" of action permission.");
             }

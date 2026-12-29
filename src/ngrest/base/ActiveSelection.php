@@ -2,6 +2,8 @@
 
 namespace luya\admin\ngrest\base;
 
+use luya\admin\components\Auth;
+
 /**
  * Active Selection Actions
  *
@@ -55,6 +57,13 @@ class ActiveSelection extends BaseActiveResponse
      * ```
      */
     public $action;
+
+    /**
+     * @var integer The permission a user needs on the api to see and run the selection. Use `Auth::CAN_VIEW` for a selection
+     * which changes nothing.
+     * @since 5.0.8 and 6.0.3
+     */
+    public $permissionLevel = Auth::CAN_UPDATE;
 
     /**
      * Runs the either the callable or can overriden in a concret implementation.
