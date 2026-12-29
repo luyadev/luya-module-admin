@@ -27,7 +27,7 @@ jobs:
           update: true
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+        run: bash .github/install.sh --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
       - name: PHPStan tests
         run: composer phpstan
@@ -50,7 +50,7 @@ jobs:
           update: true
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+        run: bash .github/install.sh --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
       - name: Rector tests
         run: composer rector --dry-run
@@ -67,7 +67,7 @@ jobs:
           uses: actions/checkout@v3
 
         - name: Install
-          run: composer install
+          run: bash .github/install.sh
 
         - name: Run php-cs-fixer
           run: composer phpcsfixer
@@ -112,7 +112,7 @@ jobs:
 
       ## install composer
       - name: Install dependencies
-        run: composer install $DEFAULT_COMPOSER_FLAGS
+        run: bash .github/install.sh $DEFAULT_COMPOSER_FLAGS
 
       ## inject database
       - name: Setup database
