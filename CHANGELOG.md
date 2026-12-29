@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 6.0.3 (in progress)
+
+> **This release contains security fixes. Custom modules may need small changes, check the [UPGRADE document](UPGRADE.md) before deployment. Update `luyadev/luya-module-cms` to 5.1.3 or later together with this version.**
+
++ Security fix for the scheduler. Scheduling a change, listing and deleting scheduled changes now requires the permission to update the item, and only attributes the update api accepts can be scheduled. Models without an NgRest api have to be allowed by their module, see `luya\admin\base\Module::canSchedule()`.
++ Security fix for missing permission checks. The standard actions of every api with a permission entry are checked, `checkAccess()` is called for the search, filter, relation, export, services and truncate actions, and active windows, active buttons and active selections check the item they run for. An active selection requires the update permission by default (`luya\admin\ngrest\base\ActiveSelection::$permissionLevel`), `DeleteActiveSelection` the delete permission. Selections a user is not allowed to run are hidden.
++ Security fix for stored values in active windows and field options. They are shown as text and are not evaluated by the admin user interface anymore.
+
 ## 6.0.2 (30. December 2026)
 
 + Security fixes for remembered admin logins and second-factor verification. Device keys and authentication tokens must be non-empty strings and match exactly. Remembered login requires cookie validation with a site-specific key. See the [upgrade notes](UPGRADE.md) before deployment.

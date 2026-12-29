@@ -2,6 +2,35 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 6.0.3
+
+Update the admin module to 5.0.8 or later on 5.x, or 6.0.3 or later on 6.x. If you use the CMS module, update `luyadev/luya-module-cms` to 5.1.3 or later in the same step: with an older CMS module, scheduling the visibility of pages and blocks is refused.
+
+```sh
+composer update luyadev/luya-module-admin luyadev/luya-module-cms
+```
+
+There are no migrations and no new permissions. Groups keep their permissions, but the apis now check them in more places. The admin signs a user out when a request is refused, so check that your groups have the permissions for the work they do. **Check the pending entries of the scheduler** (table `admin_scheduler`, `is_done = 0`) before you update and delete the ones you do not know.
+
+Check these points in your own modules:
+
++ **Scheduler.** An attribute can be scheduled if the user has the update permission of the api of the model, `checkAccess('update', $model)` of the api allows it and the attribute is safe in the `restupdate` scenario. For models which are not NgRest models, allow the attribute in the module class:
+
+  ```php
+  public function canSchedule($class, $attribute, $primaryKey)
+  {
+      return $class === MyModel::class && $attribute === 'is_online' && Yii::$app->adminuser->canRoute('mymodule/default/update');
+  }
+  ```
+
++ **Standard actions.** `index`, `view`, `create`, `update` and `delete` of a `RestActiveController` require the matching permission as soon as the api is part of the permissions (`extendPermissionApis()` or the menu). A different level can be set in `actionPermissions()`.
++ **Your own actions.** Actions you added to an api or a `RestController` are still open for every signed in admin user if they do not declare a permission. Declare them with `actionPermissions()`, `extendPermissionApis()`, `extendPermissionRoutes()` or `permissionRoute()`.
++ **Active selections.** They require the update permission. Set `'permissionLevel' => Auth::CAN_VIEW` for a selection which does not change anything, for example a download.
++ **Active windows and buttons.** They require the level of `permissionLevel` in every request and call `checkAccess('update', $model)`. A callback can only be called for a window which has been opened before.
++ **`checkAccess()`.** If you override this method, it is now also called with `list` (services, search, filter, relations and export), `update` (windows, buttons and selections) and `truncate`.
++ **Relations.** The api of a relation only answers for relations which point to its own model.
++ **Views of active windows.** The user interface compiles the html of a window. Encode stored values with `Html::encode()` and add the attribute `ng-non-bindable` to the element which contains them. The `DetailViewActiveWindow` does this for the whole table, AngularJS directives in a `raw` attribute are not compiled anymore.
+
 ## 6.0.2
 
 In the installation's **untracked** `configs/env.php`, merge this into the web request settings before `$config->toArray(...)`. Replace the placeholder before deployment with the encoded value of at least 32 random bytes generated once for this installation. Never use the placeholder, LUYA's default or a key copied from documentation. All are public.
