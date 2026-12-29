@@ -5,6 +5,7 @@ namespace luya\admin\components;
 use bizley\jwt\Jwt as JwtJwt;
 use Lcobucci\JWT\Validation\Constraint\IssuedBy;
 use Lcobucci\JWT\Validation\Constraint\PermittedFor;
+use Lcobucci\JWT\Validation\Constraint\SignedWith;
 use luya\admin\base\JwtIdentityInterface;
 use luya\admin\models\ApiUser;
 use luya\helpers\ObjectHelper;
@@ -16,11 +17,13 @@ use yii\base\InvalidConfigException;
  *
  * To successful configure the jwt component {{Jwt::$key}}, {{Jwt::$apiUserEmail}} and {{Jwt::$identityClass}} can not be null.
  *
+ * The key signs the tokens with HS256 and needs at least 32 bytes of key material. Keep it outside version control.
+ *
  * ```php
  * 'components' => [
  *     'jwt' => [
  *          'class' => 'luya\admin\components\Jwt',
- *          'key' => 'MySecretJwtKey',
+ *          'key' => '<replace with the private JWT key of this site>',
  *          'apiUserEmail' => 'jwtapiuser@luya.io',
  *          'identityClass' => 'app\modules\myadminmodule\models\User',
  *     ],
@@ -108,11 +111,14 @@ class Jwt extends JwtJwt
         if (!$this->apiUserEmail || !$this->identityClass || !$this->key) {
             throw new InvalidConfigException("The attributes apiUserEmail, identityClass and key can not be empty.");
         }
+        parent::init();
+        // after parent::init(), as the signature check needs the signer and key it prepared
+        $configuration = $this->getConfiguration();
         $this->validationConstraints = [
+            new SignedWith($configuration->signer(), $configuration->verificationKey()),
             new PermittedFor($this->getAudience()),
             new IssuedBy($this->getIssuer()),
         ];
-        parent::init();
     }
 
     private function getAudience()

@@ -21,7 +21,9 @@ Update the admin module to 5.0.7 or later on 5.x, or 6.0.2 or later on 6.x. Upda
 composer update 'luyadev/luya-module-admin:^5.0.7' 'luyadev/luya-core:^2.3.4' yiisoft/yii2
 ```
 
-Plan migration to 6.x for the separate JWT fixes and review its PHP 8.2 requirement.
+Plan migration to 6.x for the separate advisories in the JWT packages and review its PHP 8.2 requirement.
+
+Only for sites that use the `jwt` component: a token must now be signed with the configured `key`. Tokens signed with another or an earlier key are refused, so those clients have to sign in again. The `key` needs at least 32 bytes of key material (256 bits). With a shorter one, current `lcobucci/jwt` versions neither issue tokens nor accept them. If a token may have been misused, review the activity of the configured API user. As before, 5.x does not check the expiry of a token, 6.0 does.
 
 With the default key or validation disabled, the admin hides the remember option and ignores remembered logins even if `adminuser.enableAutoLogin` is true. Session login remains available. The dashboard tells administrators with configuration update permission. Set the key before the admin user is initialized. A late bootstrap may leave remembered login off. An explicit opt-out stays off. Browsers without a User-Agent cannot retain a device login.
 
