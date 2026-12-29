@@ -3,11 +3,13 @@
 
 use luya\admin\Module;
 use luya\admin\ngrest\aw\ActiveWindowFormWidget;
+use luya\helpers\Html;
 
 ?>
 <?php if (count($relations) > 0): ?>
-<p class="lead"><?= Module::t('aws_delete_relations_info', ['count' => count($relations), 'name' => $tagName]); ?></p>
-<table class="table table-striped mt-5 mb-5">
+<?php // the ui compiles this view: ng-non-bindable keeps AngularJS from evaluating stored values?>
+<p class="lead" ng-non-bindable><?= Module::t('aws_delete_relations_info', ['count' => count($relations), 'name' => Html::encode($tagName, false)]); ?></p>
+<table class="table table-striped mt-5 mb-5" ng-non-bindable>
 <thead>
     <tr>
         <th><?= Module::t('aws_delete_relations_table_name'); ?></th>
@@ -16,7 +18,7 @@ use luya\admin\ngrest\aw\ActiveWindowFormWidget;
 </thead>
 <?php foreach ($relations as $relation): ?>
 <tr>
-    <td><?= $relation['table_name']; ?></td>
+    <td><?= Html::encode($relation['table_name']); ?></td>
     <td><?= $relation['count']; ?></td>
 </tr>
 <?php endforeach; ?>

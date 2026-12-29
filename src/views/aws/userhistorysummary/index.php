@@ -33,18 +33,19 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 				<?= Module::t('aw_userhistorysummary_userdata'); ?>
 		 	 </div>
 			  	<div class="table-responsive">
-					<table class="table table-sm table-borderless table-striped small">
+					<?php // the ui compiles this view: ng-non-bindable keeps AngularJS from evaluating stored values. Model values can be encoded already.?>
+					<table class="table table-sm table-borderless table-striped small" ng-non-bindable>
 						<tr>
 							<td><?= Module::t('mode_user_title'); ?></td>
 							<td><?= $model->getTitleNamed(); ?></td>
 						</tr>
 						<tr>
 							<td><?= Module::t('model_user_name'); ?></td>
-							<td><?= $model->firstname; ?> <?= $model->lastname; ?></td>
+							<td><?= Html::encode($model->firstname, false); ?> <?= Html::encode($model->lastname, false); ?></td>
 						</tr>
 						<tr>
 							<td><?= Module::t('mode_user_email'); ?></td>
-							<td><a href="mailto:<?= $model->email; ?>"><?= $model->email; ?></a></td>
+							<td><a href="mailto:<?= Html::encode($model->email, false); ?>"><?= Html::encode($model->email, false); ?></a></td>
 						</tr>
 						<tr>
 							<td><?= Module::t('model_user_is_deleted'); ?></td>
@@ -52,7 +53,7 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 						</tr>
 						<tr>
 							<td><?= Module::t('model_user_groups'); ?></td>
-							<td><?= implode(", ", $groups); ?></td>
+							<td><?= Html::encode(implode(", ", $groups), false); ?></td>
 						</tr>
 						<tr>
 							<td><?= Module::t('model_user_api_last_activity'); ?></td>
@@ -74,11 +75,11 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 				<?= Module::t('aw_userhistorysummary_customsettings'); ?>
 			</div>
 			<div class="table-responsive">
-				<table class="table table-sm table-borderless table-striped small">
+				<table class="table table-sm table-borderless table-striped small" ng-non-bindable>
 					<?php foreach ($model->setting->data as $key => $value): ?>
 					<tr>
-						<td><?= $key; ?></td>
-						<td><?= VarDumper::dumpAsString($value, 100, false); ?></td>
+						<td><?= Html::encode($key); ?></td>
+						<td><?= Html::encode(VarDumper::dumpAsString($value, 100, false)); ?></td>
 					</tr>
 					<?php endforeach; ?>
 				</table>
@@ -90,7 +91,7 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 		 	<div class="card-header">
 		    	<?= Module::t('aw_userhistorysummary_lastsessions'); ?>
 				</div>
-				<table class="table table-sm table-striped table-borderless table-hoverable small mb-0">
+				<table class="table table-sm table-striped table-borderless table-hoverable small mb-0" ng-non-bindable>
 				<?php foreach ($userLogins as $login): ?>
 					<tr>
 						<td>
@@ -102,7 +103,7 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 						</td>
 			   	 	<td><?= Yii::$app->formatter->asRelativeTime($login->timestamp_create); ?></td>
 					<td class="text-right">
-						<?= $login->ip; ?>
+						<?= Html::encode($login->ip); ?>
 					</td>
 			    <?php ?>
 					</tr>
@@ -126,8 +127,8 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 		    		<?php elseif ($log->is_delete): ?>
 			    		<i class="material-icons" alt="Deleted">delete</i>
 			    	<?php endif; ?>
-			    	<span class="badge badge-secondary"><?= StorageFile::cleanBaseTableName($log->table_name); ?></span>
-			    	<span class="badge badge-info">ID #<?= $log->pk_value; ?></span>
+			    	<span class="badge badge-secondary" ng-non-bindable><?= Html::encode(StorageFile::cleanBaseTableName($log->table_name), false); ?></span>
+			    	<span class="badge badge-info" ng-non-bindable>ID #<?= Html::encode($log->pk_value, false); ?></span>
 			    	<?= Yii::$app->formatter->asRelativeTime($log->timestamp_create); ?>
 			    </span>
 			    <?php if (!$log->is_delete): ?>
@@ -136,7 +137,7 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 			    </li>
 			    <li class="list-group-item p-0" ng-show="hiddenElement<?= $log->id; ?>">
 					<div class="table-responsive">
-			    	<table class="table table-sm table-striped table-borderless table-hoverable small">
+			    	<table class="table table-sm table-striped table-borderless table-hoverable small" ng-non-bindable>
 			    		<thead>
 			    			<tr>
 			    				<th class="w-25"><?= Module::t('aw_userhistorysummary_ngrestlogs_detailattribute'); ?></th>
@@ -147,9 +148,9 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 			    	<?php if ($log->is_insert): ?>
 			    		<?php foreach ($log->attributes_json as $key => $value): if (empty($value)): continue; endif; ?>
 			    		<tr>
-			    			<td><?= $key; ?></td>
+			    			<td><?= Html::encode($key); ?></td>
 			    			<td>-</td>
-			    			<td><?= is_scalar($value) ? Html::encode($value) : VarDumper::dumpAsString($value); /* format data with formatter based on variable type */ ?></td>
+			    			<td><?= is_scalar($value) ? Html::encode($value) : Html::encode(VarDumper::dumpAsString($value)); /* format data with formatter based on variable type */ ?></td>
 			    		</tr>
 <?php endforeach; ?>
 				    <?php elseif ($log->is_update): ?>
@@ -158,9 +159,9 @@ zaa.bootstrap.register('UserHistorySummaryController', ['$scope', function($scop
 				            if (empty($oldValue)): continue; endif;
 				            $changes = true; ?>
 			    		<tr>
-			    			<td><?= $key; ?></td>
-			    			<td><?= is_scalar($oldValue) ? Html::encode($oldValue) : VarDumper::dumpAsString($oldValue); ?></td>
-			    			<td><?= is_scalar($value) ? Html::encode($value) : VarDumper::dumpAsString($value); ?></td>
+			    			<td><?= Html::encode($key); ?></td>
+			    			<td><?= is_scalar($oldValue) ? Html::encode($oldValue) : Html::encode(VarDumper::dumpAsString($oldValue)); ?></td>
+			    			<td><?= is_scalar($value) ? Html::encode($value) : Html::encode(VarDumper::dumpAsString($value)); ?></td>
 			    		</tr>
 						<?php endforeach; ?>
 						<?php if (!$changes): ?>
