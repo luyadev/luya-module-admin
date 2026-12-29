@@ -14,7 +14,7 @@ composer update luyadev/luya-module-admin luyadev/luya-module-cms luyadev/luya-c
 
 Verify the resolved versions in `composer.lock` before deployment. You need admin 5.0.8 or later on 5.x or 6.0.3 or later on 6.x, CMS 5.1.3 or later if installed, core 2.3.4 or later and the updated Yii package.
 
-There are no migrations and no new permissions. Groups keep their permissions, but the apis now check them in more places. The admin signs a user out when a request is refused, so check that your groups have the permissions for the work they do. **Check the pending entries of the scheduler** (table `admin_scheduler`, `is_done = 0`) before you update and delete the ones you do not know.
+There are no migrations and no new permissions. Groups keep their permissions, but the apis now check them in more places. The admin signs a user out when a request is refused, so check that your groups have the permissions for the work they do. **Check the pending entries of the scheduler** (table `admin_scheduler`, `is_done = 0`) before you update and verify unfamiliar entries with their owners before removing any unauthorized changes.
 
 Check these points in your own modules:
 
