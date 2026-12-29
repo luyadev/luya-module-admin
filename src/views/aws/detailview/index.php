@@ -10,7 +10,8 @@ use yii\widgets\DetailView;
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => $attributes,
-        'options' => ['class' => 'table table-bordered table-striped'],
+        // the ui compiles this view: ng-non-bindable keeps AngularJS from evaluating stored values
+        'options' => ['class' => 'table table-bordered table-striped', 'ng-non-bindable' => true],
     ]); ?>
 </div>
 

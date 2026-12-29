@@ -3,6 +3,7 @@
 namespace luya\admin\helpers;
 
 use luya\admin\base\TypesInterface;
+use luya\helpers\Json;
 use luya\helpers\StringHelper;
 use yii\base\InvalidConfigException;
 use yii\helpers\Html;
@@ -164,6 +165,13 @@ class Angular
      */
     public static function directive($name, array $options = [])
     {
+        foreach ($options as $key => $value) {
+            // AngularJS evaluates expressions in attributes, \u007b is the same character for its parser but no expression
+            if (is_array($value) && str_contains($json = Json::htmlEncode($value), '{{')) {
+                $options[$key] = str_replace('{{', '{\u007b', $json);
+            }
+        }
+
         return Html::tag(Inflector::camel2id($name), null, $options);
     }
 
