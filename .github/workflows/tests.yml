@@ -4,6 +4,8 @@ on: [push, pull_request]
 
 env:
   DEFAULT_COMPOSER_FLAGS: "--prefer-dist --no-interaction"
+  # twig 1 and lcobucci/jwt 4 have advisories and no fixed version for this line. Only for these tests.
+  COMPOSER_POLICY_ADVISORIES_BLOCK: "0"
   CC_TEST_REPORTER_ID: c8387c181b15919319ac86be13d5e5022ec09aed1b8460572a793431080a52e3
 jobs:
 
@@ -15,7 +17,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Install PHP
-        uses: shivammathur/setup-php@2.21.0
+        uses: shivammathur/setup-php@2.37.1
         with:
           php-version: '8.0'
           extensions: mbstring, intl
@@ -38,7 +40,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Install PHP
-        uses: shivammathur/setup-php@2.21.0
+        uses: shivammathur/setup-php@2.37.1
         with:
           php-version: '8.0'
           extensions: mbstring, intl
@@ -101,7 +103,7 @@ jobs:
 
       ## Install(?) php
       - name: Install PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@2.37.1
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, dom, imagick, intl, mbstring, mcrypt, mysql, pdo, pdo_mysql, pdo_pgsql, pdo_sqlite, pgsql, sqlite
@@ -115,8 +117,8 @@ jobs:
       ## inject database
       - name: Setup database
         run: |
-          sudo /etc/init.d/mysql start
-          mysql -h 127.0.0.1 --port 33306 -u root -proot myapp_test < tests/data/sql/latest/5.0.0.sql 
+          # the runner image has no running mysql, import through the mysql service container
+          docker exec -i ${{ job.services.mysql.id }} mysql -uroot -proot myapp_test < tests/data/sql/latest/5.0.0.sql
 
       - name: PHP Unit tests for 8.0, 8.1, 8.2, 8.3
         run: | 
