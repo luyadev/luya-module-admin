@@ -2,6 +2,9 @@
 
 namespace luya\admin\models;
 
+use luya\admin\base\Module;
+use luya\admin\base\RestActiveController;
+use luya\admin\components\Auth;
 use luya\admin\jobs\ScheduleJob;
 use luya\admin\ngrest\base\NgRestModelInterface;
 use luya\Exception;
@@ -110,21 +113,30 @@ class Scheduler extends \yii\db\ActiveRecord
     }
 
     /**
-     * Ensure if the given class is an ngrest model and permission exists. If its not
-     * an ngrest model, there is no permission system and trigger permission is granted (@since 4.0)
+     * Whether the current user may schedule the target attribute of this job.
+     *
+     * The scheduler grants nothing a user could not do directly: NgRest models require the update permission of their
+     * api and an attribute the update api accepts. Any other class must be allowed by {{luya\admin\base\Module::canSchedule()}}.
      *
      * @param string $class
      * @return boolean
      */
     public function hasTriggerPermission($class)
     {
-        $model = new $class();
+        if (is_subclass_of($class, NgRestModelInterface::class)) {
+            $model = new $class(['scenario' => RestActiveController::SCENARIO_RESTUPDATE]);
 
-        if (!$model instanceof NgRestModelInterface) {
-            return true;
+            return Yii::$app->adminuser->canApi($class::ngRestApiEndpoint(), Auth::CAN_UPDATE)
+                && in_array($this->target_attribute_name, $model->safeAttributes(), true);
         }
 
-        return Yii::$app->adminmenu->getApiDetail($class::ngRestApiEndpoint());
+        foreach (Yii::$app->getAdminModules() as $module) {
+            if ($module instanceof Module && $module->canSchedule($class, $this->target_attribute_name, $this->primary_key)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

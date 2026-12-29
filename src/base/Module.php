@@ -190,6 +190,30 @@ class Module extends \luya\base\Module implements AdminModuleInterface
     }
 
     /**
+     * Whether the current user may schedule a change of a model that is not an NgRest model.
+     *
+     * The scheduler refuses such models unless one of the admin modules allows the class and the attribute. Check the
+     * same permission the user needs to change the value directly:
+     *
+     * ```php
+     * public function canSchedule($class, $attribute, $primaryKey)
+     * {
+     *     return $class === MyModel::class && $attribute === 'is_online' && Yii::$app->adminuser->canRoute('mymodule/default/update');
+     * }
+     * ```
+     *
+     * @param string $class The class name of the model
+     * @param string $attribute The attribute to change
+     * @param string $primaryKey The primary key of the item
+     * @return boolean
+     * @since 5.0.8 and 6.0.3
+     */
+    public function canSchedule($class, $attribute, $primaryKey)
+    {
+        return false;
+    }
+
+    /**
      * Get an array with all api routes based on the menu builder.
      *
      * @return array
