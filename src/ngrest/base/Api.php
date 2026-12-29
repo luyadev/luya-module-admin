@@ -999,8 +999,9 @@ class Api extends RestActiveController
 
         $this->checkPermissionLevel($object->permissionLevel);
 
+        $action = (int) $object->permissionLevel === Auth::CAN_DELETE ? 'delete' : 'update';
         foreach ($items as $item) {
-            $this->checkAccess('update', $item);
+            $this->checkAccess($action, $item);
         }
 
         return $object->handle($items);
