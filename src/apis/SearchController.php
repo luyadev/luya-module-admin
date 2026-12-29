@@ -9,6 +9,7 @@ use luya\Exception;
 use Yii;
 use yii\db\ActiveQueryInterface;
 use yii\db\QueryInterface;
+use yii\web\ForbiddenHttpException;
 
 /**
  * Search API, allows you to perform search querys for the entire administration including all items provided in the auth section.
@@ -80,6 +81,14 @@ class SearchController extends RestController
                 $controller = $ctrl[0];
 
                 if ($controller && $controller->model && $controller->model instanceof GenericSearchInterface) {
+                    try {
+                        if (method_exists($controller, 'checkAccess')) {
+                            $controller->checkAccess('list');
+                        }
+                    } catch (ForbiddenHttpException) {
+                        continue;
+                    }
+
                     $data = $this->transformGenericSearchToData($controller->model->genericSearch($query));
                     if (count($data) > 0) {
                         $search[] = [

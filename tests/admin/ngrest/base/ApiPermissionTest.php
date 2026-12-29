@@ -3,6 +3,7 @@
 namespace admintests\admin\ngrest\base;
 
 use admintests\AdminModelTestCase;
+use luya\admin\apis\SearchController;
 use luya\admin\base\Module;
 use luya\admin\base\RestActiveController;
 use luya\admin\buttons\DuplicateActiveButton;
@@ -10,6 +11,7 @@ use luya\admin\components\AdminMenu;
 use luya\admin\components\AdminMenuBuilder;
 use luya\admin\components\Auth;
 use luya\admin\models\Group;
+use luya\admin\models\SearchData;
 use luya\admin\models\UserAuthNotification;
 use luya\admin\ngrest\base\ActiveWindow;
 use luya\admin\ngrest\base\Api;
@@ -92,6 +94,34 @@ class ApiPermissionTest extends AdminModelTestCase
             $this->assertCount(2, $scope->runControllerAction($api, 'filter', ['filterName' => 'all']));
             $this->assertCount(2, $scope->runControllerAction($api, 'relation-call', $relation));
         }, RefusingItemApi::class);
+    }
+
+    public function testGlobalSearchChecksListAccess()
+    {
+        $this->runScope([], function (PermissionScope $scope) {
+            new NgRestModelFixture(['modelClass' => SearchData::class]);
+            $this->app->set('auth', ['class' => Auth::class]);
+            $this->app->set('adminmenu', ['class' => AdminMenu::class]);
+            $admin = $this->app->getModule('admin');
+            $scope->loginUser();
+            $search = fn () => $scope->runControllerAction(new SearchController('api-admin-search', $admin), 'index', ['query' => 'one']);
+
+            $admin->controllerMap['api-test-item'] = PermissionItemApi::class;
+            $this->assertSame(['one'], array_column($search()[0]['data'], 'name'));
+            $admin->controllerMap['api-test-item'] = ['class' => RefusingItemApi::class, 'refusedAction' => 'list'];
+            $this->assertSame([], $search());
+        });
+    }
+
+    public function testDeleteSelectionChecksEveryRowBeforeDeleting()
+    {
+        $this->runScope([false, false, true], function (PermissionScope $scope, Api $api) {
+            $this->assertThrows(ForbiddenHttpException::class, fn () => $scope->runControllerAction($api, 'delete', ['id' => 2], 'DELETE'));
+            $this->assertThrows(ForbiddenHttpException::class, fn () => $this->selection($scope, $api, 1, [1, 2]));
+            $this->assertEquals(2, PermissionItem::find()->count());
+            $this->assertTrue($this->selection($scope, $api, 1, [1])['success']);
+            $this->assertEquals([2], PermissionItem::find()->select('id')->column());
+        }, DeleteRefusingItemApi::class);
     }
 
     public function testRelationCallOnlyForTheOwnModel()
@@ -330,6 +360,16 @@ class RefusingItemApi extends PermissionItemApi
     public function checkAccess($action, $model = null, $params = [])
     {
         if ($action === $this->refusedAction || ($action === 'update' && $model->id === 1)) {
+            throw new ForbiddenHttpException();
+        }
+    }
+}
+
+class DeleteRefusingItemApi extends PermissionItemApi
+{
+    public function checkAccess($action, $model = null, $params = [])
+    {
+        if ($action === 'delete' && $model->id === 2) {
             throw new ForbiddenHttpException();
         }
     }
