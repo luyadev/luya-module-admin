@@ -24,7 +24,14 @@ class StoredValuesTest extends AdminModelTestCase
     private function assertInert(string $html, int $count)
     {
         $dom = new \DOMDocument();
-        $this->assertTrue(@$dom->loadHTML('<?xml encoding="utf-8"?>' . $html));
+        $internalErrors = libxml_use_internal_errors(true);
+        try {
+            $this->assertTrue($dom->loadHTML('<?xml encoding="utf-8"?>' . $html));
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($internalErrors);
+        }
+
         $xpath = new \DOMXPath($dom);
         $this->assertSame(0, $xpath->query('//b[@title]')->length, 'A stored value is rendered as html.');
         $this->assertSame(0, $xpath->query('//text()[contains(., "&")]')->length, 'A stored value is encoded twice.');
