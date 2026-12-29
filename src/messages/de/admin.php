@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Effekte',
     'menu_images_item_filters' => 'Filter',
     'dashboard_title' => 'Herzlich willkommen.',
+    'dashboard_cookie_key_warning' => 'Die dauerhafte Anmeldung ist deaktiviert. Aktivieren Sie die Cookie-Validierung und legen Sie in configs/env.php einen privaten Schlüssel für request.cookieValidationKey fest.',
     'dashboard_text' => 'Über die Hauptnavigation oben kann zwischen den Modulen gewechselt werden.<br />Die Seitennavigation links gibt Zugriff auf die Funktionen des angewählten Moduls.',
     'layout_select_file' => 'Datei auswählen',
     'layout_deleted_file' => 'Du kannst keinen Filter anwenden, die Originaldatei wurde entfernt. Lade oder wähle eine neue Datei aus um einen Filter anzuwenden.',

@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => '效果配置',
     'menu_images_item_filters' => '过滤器',
     'dashboard_title' => '欢迎.',
+    'dashboard_cookie_key_warning' => '已停用记住登录功能。请启用 Cookie 验证，并在 configs/env.php 中为 request.cookieValidationKey 设置私有密钥。',
     'dashboard_text' => '您可以在屏幕顶部的主导航中的模块之间切换。<br />左侧导航可让您访问所选模块的功能。',
     'layout_select_file' => '选择文件',
     'layout_deleted_file' => '您无法应用过滤器，因为原始文件已被删除。上传或选择一个新文件以应用过滤器。',

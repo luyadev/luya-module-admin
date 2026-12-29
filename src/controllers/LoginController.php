@@ -4,6 +4,7 @@ namespace luya\admin\controllers;
 
 use luya\admin\assets\Login;
 use luya\admin\base\Controller;
+use luya\admin\helpers\Token;
 use luya\admin\models\LoginForm;
 use luya\admin\models\ResetPasswordChangeForm;
 use luya\admin\models\ResetPasswordForm;
@@ -173,11 +174,10 @@ class LoginController extends Controller
             'and',
             ['=', 'is_deleted', false],
             ['=', 'id', $id],
-            ['=', 'password_verification_token', $token],
             ['>=', 'password_verification_token_timestamp', time()]
         ])->one();
 
-        if (!$user) {
+        if (!$user || !Token::matches($user->password_verification_token, $token)) {
             Yii::$app->session->setFlash('invalid_reset_token');
             return $this->redirect('index');
         }
@@ -302,12 +302,16 @@ class LoginController extends Controller
         }
 
         $user = User::findOne(Yii::$app->session->get('secureId'));
+        if (!$user || !$user->hasTwoFactorAuth()) {
+            return $this->sendArray(false, [Module::t('login_async_token_globalerror')]);
+        }
+
         $verify = Yii::$app->request->post('verfiy_code', false);
 
         $backupCode = Yii::$app->request->post('backup_code', false);
 
-        if ($backupCode && $user) {
-            if (Yii::$app->security->validatePassword($backupCode, $user->login_2fa_backup_key)) {
+        if (Token::isNonEmptyString($backupCode)) {
+            if (Token::isNonEmptyString($user->login_2fa_backup_key) && Yii::$app->security->validatePassword($backupCode, $user->login_2fa_backup_key)) {
                 $autologin = Yii::$app->session->get('autologin', false);
 
                 if (!$autologin) {
@@ -315,7 +319,7 @@ class LoginController extends Controller
                     Yii::$app->adminuser->enableAutoLogin = false;
                 }
 
-                if ($user && Yii::$app->adminuser->login($user, Yii::$app->adminuser->cookieLoginDuration)) {
+                if (Yii::$app->adminuser->login($user, Yii::$app->adminuser->cookieLoginDuration)) {
                     Yii::$app->session->remove('secureId');
                     return $this->sendArray(true);
                 }
@@ -324,7 +328,7 @@ class LoginController extends Controller
             }
         }
 
-        if ($verify && $user) {
+        if (Token::isNonEmptyString($verify)) {
             $twoFa = new TwoFactorAuth();
             if ($twoFa->verifyCode($user->login_2fa_secret, $verify)) {
                 $autologin = Yii::$app->session->get('autologin', false);
@@ -334,7 +338,7 @@ class LoginController extends Controller
                     Yii::$app->adminuser->enableAutoLogin = false;
                 }
 
-                if ($user && Yii::$app->adminuser->login($user, Yii::$app->adminuser->cookieLoginDuration)) {
+                if (Yii::$app->adminuser->login($user, Yii::$app->adminuser->cookieLoginDuration)) {
                     Yii::$app->session->remove('secureId');
                     return $this->sendArray(true);
                 }

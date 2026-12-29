@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Hiệu ứng',
     'menu_images_item_filters' => 'Bộ lọc',
     'dashboard_title' => 'Xin chào.',
+    'dashboard_cookie_key_warning' => 'Tính năng ghi nhớ đăng nhập đã tắt. Hãy bật xác thực cookie và đặt khóa riêng cho request.cookieValidationKey trong configs/env.php.',
     'dashboard_text' => 'Bạn có thể chuyển đổi qua lại giữa các module bằng menu chính ở phía trên màn hình.<br />Menu bên trái để truy cập các chức năng của module đã chọn.',
     'layout_select_file' => 'Chọn tập tin',
     'layout_deleted_file' => 'Bạn không thể áp dụng bộ lọc, bởi vì tập tin gốc đã bị xóa. Tải lên hoặc chọn tập tin mới để áp dụng bộ lọc.',

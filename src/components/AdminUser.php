@@ -5,6 +5,7 @@ namespace luya\admin\components;
 use luya\admin\models\UserLogin;
 use luya\admin\models\UserLoginLockout;
 use luya\admin\models\UserOnline;
+use luya\web\Request;
 use Yii;
 use yii\web\User;
 use yii\web\UserEvent;
@@ -58,6 +59,10 @@ class AdminUser extends User
      */
     public function init()
     {
+        if ($this->enableAutoLogin && !$this->hasCustomCookieValidationKey()) {
+            $this->enableAutoLogin = false;
+        }
+
         parent::init();
 
         //$this->idParam = '__luyaAdminId_' . md5(Yii::$app->id);
@@ -65,6 +70,22 @@ class AdminUser extends User
 
         $this->on(self::EVENT_BEFORE_LOGOUT, [$this, 'onBeforeLogout']);
         $this->on(self::EVENT_AFTER_LOGIN, [$this, 'onAfterLogin']);
+    }
+
+    /**
+     * Whether cookie validation is enabled with a key other than LUYA's default.
+     */
+    public function hasCustomCookieValidationKey(): bool
+    {
+        $request = Yii::$app->getRequest();
+        if ($request instanceof Request && method_exists($request, 'hasCustomCookieValidationKey')) {
+            return $request->hasCustomCookieValidationKey();
+        }
+
+        // Also protect installations on earlier core versions and custom Yii requests.
+        return $request instanceof \yii\web\Request && $request->enableCookieValidation
+            && is_string($request->cookieValidationKey) && $request->cookieValidationKey !== ''
+            && $request->cookieValidationKey !== get_class_vars(Request::class)['cookieValidationKey'];
     }
 
     public function uniqueHostVariable($key)

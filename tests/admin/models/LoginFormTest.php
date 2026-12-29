@@ -12,6 +12,21 @@ class LoginFormTest extends AdminModelTestCase
 {
     use AdminDatabaseTableTrait;
 
+    public function testSecureTokenMustBeNonEmptyText()
+    {
+        $this->createAdminUserFixture([[
+            'id' => 1,
+            'is_deleted' => 0,
+            'secure_token' => sha1('123456'),
+            'secure_token_timestamp' => time(),
+        ]]);
+        $login = new LoginForm();
+        foreach ([0, 123456, false, true, null, '', ['123456'], '654321'] as $value) {
+            $this->assertFalse($login->validateSecureToken($value, 1));
+        }
+        $this->assertInstanceOf(User::class, $login->validateSecureToken('123456', 1));
+    }
+
     public function testSendSecureToken()
     {
         $user = $this->createAdminUserFixture([

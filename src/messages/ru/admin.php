@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Эффекты',
     'menu_images_item_filters' => 'Фильтры',
     'dashboard_title' => 'Добро пожаловать!',
+    'dashboard_cookie_key_warning' => 'Запоминание входа отключено. Включите проверку файлов cookie и задайте закрытый ключ request.cookieValidationKey в configs/env.php.',
     'dashboard_text' => 'Вы можете переключаться между модулями в верхней части экрана.<br />Меню слева даёт доступ к функциям выбранного модуля.',
     'layout_select_file' => 'Выберите файл',
     'layout_deleted_file' => 'Вы не можете применить фильтр потому что исходный файл был удален. Загрузите или выберите новый файл.',

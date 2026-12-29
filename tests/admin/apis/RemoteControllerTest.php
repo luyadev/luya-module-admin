@@ -11,6 +11,16 @@ class RemoteControllerTest extends AdminModelTestCase
 {
     use AdminDatabaseTableTrait;
 
+    public function testIntegerRemoteTokenConfiguration()
+    {
+        $this->createAdminUserOnlineFixture();
+        $this->app->remoteToken = 123456;
+        $ctrl = new RemoteController('ctrl', $this->app->getModule('admin'));
+        $this->assertArrayHasKey('yii_version', $ctrl->actionIndex(sha1('123456')));
+        $this->expectException(ForbiddenHttpException::class);
+        $ctrl->actionIndex(123456);
+    }
+
     public function testIndexWrongToken()
     {
         $ctrl = new RemoteController('ctrl', $this->app);

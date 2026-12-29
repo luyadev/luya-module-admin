@@ -2,6 +2,7 @@
 
 namespace luya\admin\apis;
 
+use luya\admin\helpers\Token;
 use luya\admin\models\User;
 use luya\admin\models\UserChangePassword;
 use luya\admin\models\UserDevice;
@@ -129,7 +130,7 @@ class UserController extends Api
 
         $tfa = new TwoFactorAuth(Yii::$app->siteTitle);
 
-        if (!$tfa->verifyCode($secret, $verification)) {
+        if (!Token::isNonEmptyString($secret) || !Token::isNonEmptyString($verification) || !$tfa->verifyCode($secret, $verification)) {
             return $this->sendArrayError(['verificaton' => Module::t('user_register_2fa_verification_error')]);
         }
 
@@ -206,7 +207,7 @@ class UserController extends Api
         $token = Yii::$app->request->getBodyParam('token');
         $user = Yii::$app->adminuser->identity;
 
-        if (!empty($token) && sha1($token) == $user->email_verification_token && $this->hasOpenEmailValidation($user)) {
+        if (Token::matchesSha1($user->email_verification_token, $token) && $this->hasOpenEmailValidation($user)) {
             $newEmail = $user->setting->get(User::USER_SETTING_NEWUSEREMAIL);
 
             $user->email = $newEmail;

@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'Effects',
     'menu_images_item_filters' => 'Filters',
     'dashboard_title' => 'Welcome.',
+    'dashboard_cookie_key_warning' => 'Remembered logins are off. Enable cookie validation and set a private request.cookieValidationKey in configs/env.php.',
     'dashboard_text' => 'You can switch between modules in the main navigation at the top of the screen.<br />The side navigation to the left gives you access to functions of the selected module.',
     'layout_select_file' => 'Choose file',
     'layout_deleted_file' => 'You can\'t apply a filter because the original file was deleted. Upload or select a new file to apply a filter.',

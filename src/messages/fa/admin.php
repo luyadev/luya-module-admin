@@ -24,6 +24,7 @@ return [
     'menu_images_item_effects' => 'افکت ها',
     'menu_images_item_filters' => 'فیلتر ها',
     'dashboard_title' => 'خوش آمدید',
+    'dashboard_cookie_key_warning' => 'یادآوری ورود غیرفعال است. اعتبارسنجی کوکی را فعال کنید و در configs/env.php یک کلید خصوصی برای request.cookieValidationKey تعیین کنید.',
     'dashboard_text' => 'شما می توانید در بین ماژول ها توسط منو بالای صفحه جابجا شوید<br />منوی سمت چپ امکان دسترسی به امکانات منوی انتخاب شده را به شما می دهد',
     'layout_select_file' => 'انتخاب فایل',
     'layout_deleted_file' => 'شما نمی توانید فیلتر خاصی را انتخاب کنید به علت اینکه فایل اصلی حذف شده است. فایل جدیدی را انتخاب یا آپلود نمایید',

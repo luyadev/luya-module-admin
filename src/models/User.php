@@ -8,6 +8,7 @@ use luya\admin\aws\ChangePasswordInterface;
 use luya\admin\aws\UserHistorySummaryActiveWindow;
 use luya\admin\base\RestActiveController;
 use luya\admin\events\UserAccessTokenLoginEvent;
+use luya\admin\helpers\Token;
 use luya\admin\Module;
 use luya\admin\ngrest\base\NgRestModel;
 use luya\admin\traits\SoftDeleteTrait;
@@ -533,6 +534,15 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
         ]);
     }
 
+    /**
+     * Whether this account can verify an authenticator or backup code.
+     */
+    public function hasTwoFactorAuth(): bool
+    {
+        return in_array($this->login_2fa_enabled, [true, 1, '1'], true)
+            && Token::isNonEmptyString($this->login_2fa_secret);
+    }
+
     // IdentityInterface
 
     /**
@@ -552,7 +562,7 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
      */
     public static function findIdentityByAccessToken($token, $type = null)
     {
-        if (empty($token) || !is_scalar($token)) {
+        if (!Token::isNonEmptyString($token)) {
             throw new InvalidArgumentException("The provided access token is invalid.");
         }
 
@@ -565,6 +575,9 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
             $user = $event->user;
         } else {
             $user = static::findOne(['auth_token' => $token]);
+            if ($user && !Token::matches($user->auth_token, $token)) {
+                $user = null;
+            }
         }
 
         // if the given user can be found, udpate the api last activity timestamp.
@@ -627,6 +640,12 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
      */
     public function validateAuthKey($authKey)
     {
-        return UserDevice::find()->where(['auth_key' => $authKey, 'user_id' => $this->id])->exists();
+        if (!Token::isNonEmptyString($authKey)) {
+            return false;
+        }
+
+        // The database collation may ignore case or trailing spaces.
+        $stored = UserDevice::find()->select('auth_key')->where(['auth_key' => $authKey, 'user_id' => $this->id])->scalar();
+        return Token::matches($stored, $authKey);
     }
 }
