@@ -10,6 +10,8 @@ use luya\admin\models\Scheduler;
 use luya\admin\models\Tag;
 use luya\admin\models\UserLogin;
 use luya\admin\Module;
+use luya\admin\ngrest\base\Api;
+use luya\admin\ngrest\base\NgRestModelInterface;
 use luya\traits\CacheableTrait;
 use Yii;
 use yii\base\InvalidCallException;
@@ -86,6 +88,8 @@ class CommonController extends RestController
      */
     public function actionSchedulerLog($model, $pk, $target)
     {
+        $this->checkSchedulerAccess(new Scheduler(['model_class' => $model, 'primary_key' => (string) $pk, 'target_attribute_name' => $target]));
+
         return new ActiveDataProvider([
             'query' => Scheduler::find()->where(['model_class' => $model, 'primary_key' => $pk, 'target_attribute_name' => $target]),
             'sort' => ['defaultOrder' => ['schedule_timestamp' => SORT_ASC]],
@@ -105,9 +109,7 @@ class CommonController extends RestController
         $model = new Scheduler();
         $model->attributes = Yii::$app->request->bodyParams;
 
-        if (!$model->hasTriggerPermission($model->model_class)) {
-            throw new ForbiddenHttpException("Unable to schedule a task for the given model.");
-        }
+        $this->checkSchedulerAccess($model);
 
         if ($model->save()) {
             $model->pushQueue();
@@ -132,10 +134,29 @@ class CommonController extends RestController
         $job = Scheduler::findOne($id);
 
         if ($job) {
+            $this->checkSchedulerAccess($job);
             return $job->delete();
         }
 
         return false;
+    }
+
+    /**
+     * Ensure the current user could change the scheduled attribute of this item directly.
+     */
+    private function checkSchedulerAccess(Scheduler $job)
+    {
+        if (!$job->hasTriggerPermission($job->model_class)) {
+            throw new ForbiddenHttpException("Unable to schedule a task for the given model.");
+        }
+
+        if (is_subclass_of($job->model_class, NgRestModelInterface::class)) {
+            // the api of the model may refuse single items in checkAccess()
+            $controller = Yii::$app->createController('admin/' . $job->model_class::ngRestApiEndpoint());
+            if ($controller && $controller[0] instanceof Api) {
+                $controller[0]->checkAccess('update', $controller[0]->findModel($job->primary_key));
+            }
+        }
     }
 
     /**
