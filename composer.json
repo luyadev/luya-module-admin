@@ -36,6 +36,9 @@
         "bizley/jwt": "^4.2",
         "robthree/twofactorauth": "^1.7"
     },
+    "conflict": {
+        "luyadev/luya-module-cms": "<5.1.3"
+    },
     "require-dev": {
         "luyadev/luya-testsuite": "^3.1",
         "luyadev/luya-module-cms": "^5.0",
