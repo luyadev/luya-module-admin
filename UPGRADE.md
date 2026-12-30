@@ -2,6 +2,55 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 5.1.0
+
+**Only sites with own code for the `jwt` component have to change something.** The classes of LUYA and the tokens they create stay the same, therefore this is a minor release. The packages behind them change to a new major version: `bizley/jwt` from 3 to 4 and `lcobucci/jwt` from 4 to 5. LUYA can not promise that code which uses these packages directly still works, for example a class which extends `luya\admin\components\Jwt` and builds its own tokens.
+
+**If you skip versions,** the notes of every version in between still apply, also if you update in one step. From a version before 5.0.10: everybody sets up two-factor authentication again. From a version before 5.0.9: there are migrations, their order matters, and everybody is signed out. The step from 5.0.10 to 5.1.0 itself has no migrations and no new permissions.
+
+```sh
+composer update luyadev/luya-module-admin luyadev/luya-module-cms luyadev/luya-core:^2.3.4 yiisoft/yii2 -W
+```
+
+Omit `luyadev/luya-module-cms` on sites without CMS. **An existing `composer.lock` keeps `lcobucci/jwt` 4 and its security advisories until you update with `-W` or run a full `composer update`.** An update of the admin module alone is not enough. If your `composer.json` requires `bizley/jwt` 3 or `lcobucci/jwt` 4, or sets `config.platform.php` below 8.2, Composer refuses the update with `-W`, change that first. Check the result before the deployment:
+
+```sh
+composer show --locked lcobucci/jwt
+composer audit --locked
+```
+
+On PHP 8.2 to 8.5 the lock must contain `lcobucci/jwt` 5.6.3 or a later 5.6 version, or 5.7.1 or newer.
+
+Tokens created by `generateToken()` stay valid, also if you go back to the earlier version. As before, 5.x does not check the expiry of a token.
+
+Check these points in your own code:
+
++ **The token builder.** Every call returns a new builder and leaves the old one as it is. Code which ignores the returned builder loses that value **without an error, and the token can still be accepted**, for example without the role you wanted to store in it. Chain or assign every call, and check in a test of your own that a new token contains all your claims.
+
+```diff
+- $builder->withClaim('role', 'editor');
++ $builder = $builder->withClaim('role', 'editor');
+```
+
++ **Removed in `lcobucci/jwt`:** `Signer\Key\LocalFileReference` (use `InMemory::file()`), `InMemory::empty()`, `Validation\Constraint\ValidAt` (use `LooseValidAt`), `Configuration::forUnsecuredSigner()`, `Signer\None`, `Signer\Ecdsa::create()`, `Token\Signature::fromEmptyData()`, and all signers whose name starts with `Unsafe`.
++ **Removed in `bizley/jwt`:** the constants `Jwt::STORE`, `Jwt::STORE_IN_MEMORY` and `Jwt::STORE_LOCAL_FILE_REFERENCE`, and the option `store` of a key.
++ **The clock.** `LooseValidAt` and `StrictValidAt` take a `Psr\Clock\ClockInterface`. `lcobucci/clock` is not installed anymore. If you use its `SystemClock`, run `composer require lcobucci/clock`.
++ **Tokens with a `crit` header** are refused.
+
+If you need more time for your code, stay on the earlier packages with `composer require bizley/jwt:^3.4` and the exception below.
+
+### PHP 8.0 and 8.1
+
+There is no version of `lcobucci/jwt` without advisories for them. Update to PHP 8.2 or newer. Until then, new installations and a full update need an exception in the `composer.json` of the site (Composer 2.9.2 or newer):
+
+```sh
+composer config --json --merge audit.ignore '{"GHSA-g3gx-p6xp-9gxq":"ECDSA only, LUYA signs with HS256","GHSA-fj46-qx9r-97pg":"LUYA does not use the crit header"}'
+```
+
+`--merge` keeps the exceptions you already have. If they are a plain list, the command stops, then add the two numbers to the list by hand. If your `config` has a section `policy.advisories`, Composer 2.10 or newer does not read `audit.ignore`, use `policy.advisories.ignore-id` in the command instead. Other advisories are still reported. Do not use the exception if your own code checks tokens signed with ES256, ES384 or ES512, or tokens with a `crit` header.
+
+**Remove the two entries by hand** from the `config` as soon as the site has `lcobucci/jwt` 5, and run `composer audit --locked` again.
+
 ## 5.0.10
 
 ```sh
@@ -114,7 +163,7 @@ Update the admin module to 5.0.7 or later on 5.x, or 6.0.2 or later on 6.x. Upda
 composer update 'luyadev/luya-module-admin:^5.0.7' 'luyadev/luya-core:^2.3.4' yiisoft/yii2
 ```
 
-Plan migration to 6.x for the separate advisories in the JWT packages and review its PHP 8.2 requirement.
+For the separate advisories in the JWT packages see the notes for 5.1.0.
 
 Only for sites that use the `jwt` component: a token must now be signed with the configured `key`. Tokens signed with another or an earlier key are refused, so those clients have to sign in again. The `key` needs at least 32 bytes of key material (256 bits). With a shorter one, current `lcobucci/jwt` versions neither issue tokens nor accept them. If a token may have been misused, review the activity of the configured API user. As before, 5.x does not check the expiry of a token, 6.0 does.
 

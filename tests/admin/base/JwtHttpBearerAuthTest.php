@@ -4,6 +4,7 @@ namespace luya\admin\tests\admin\base;
 
 use admintests\AdminTestCase;
 use bizley\jwt\JwtHttpBearerAuth;
+use Lcobucci\JWT\Signer;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use luya\admin\tests\data\models\JwtModel;
 use luya\helpers\ArrayHelper;
@@ -77,18 +78,60 @@ class JwtHttpBearerAuthTest extends AdminTestCase
     {
         $token = $this->app->jwt->generateToken(new JwtModel());
 
-        $this->assertNotNull((new JwtHttpBearerAuth())->processToken($token));
+        $claims = (new JwtHttpBearerAuth())->processToken($token)->claims()->all();
+        ksort($claims);
+        $this->assertSame(['aud', 'exp', 'iat', 'iss', 'jti', 'uid'], array_keys($claims));
     }
 
-    public function testTokenSignedWithAnotherKeyIsRejected()
+    public function testTokenOfLcobucciJwt4IsStillAccepted()
     {
-        $jwt = $this->app->jwt;
-        $token = $jwt->getBuilder()
-            ->issuedBy($jwt->issuer)
-            ->permittedFor($jwt->audience)
-            ->getToken($jwt->getConfiguration()->signer(), InMemory::plainText(str_repeat('another-key', 4)));
+        // expires in January 2027, which 5.x does not check
+        $token = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.'
+        . 'eyJpc3MiOiJmb29iYXJob3N0IiwiYXVkIjoibHV5YS5pbyIsImp0aSI6IjEiLCJ1aWQiOjEsImlhdCI6MTc5ODYzMjAwMC4xMjM0NTYsImV4cCI6MTc5ODg0ODAwMC4xMjM0NTZ9.'
+        . '3scJ-cWoEGR1Im4JRt5euqaTUNUata-PzS6FDukN4E0';
 
-        $this->assertNull((new JwtHttpBearerAuth())->processToken($token->toString()));
+        $this->assertEquals([
+            'iss' => 'foobarhost',
+            'aud' => ['luya.io'],
+            'jti' => '1',
+            'uid' => 1,
+            'iat' => new \DateTimeImmutable('2026-12-30T12:00:00.123456+00:00'),
+            'exp' => new \DateTimeImmutable('2027-01-02T00:00:00.123456+00:00'),
+        ], (new JwtHttpBearerAuth())->processToken($token)->claims()->all());
+    }
+
+    public function testRefusedTokens()
+    {
+        $key = $this->app->jwt->key;
+        $hs256 = new Signer\Hmac\Sha256();
+        $token = $this->createToken('foobarhost', 'luya.io', $hs256, $key);
+
+        $this->assertTrue($this->isAccepted($token));
+        $this->assertFalse($this->isAccepted($this->createToken('foobarhost', 'luya.io', $hs256, str_repeat('another-key', 4))), 'another key');
+        $this->assertFalse($this->isAccepted($this->createToken('foobarhost', 'luya.io', new Signer\Hmac\Sha512(), $key)), 'another algorithm');
+        $this->assertFalse($this->isAccepted($this->createToken('another-host', 'luya.io', $hs256, $key)), 'another issuer');
+        $this->assertFalse($this->isAccepted($this->createToken('foobarhost', 'another-audience', $hs256, $key)), 'another audience');
+        $this->assertFalse($this->isAccepted(substr($token, 0, strrpos($token, '.') + 1)), 'no signature');
+    }
+
+    private function createToken(string $issuer, string $audience, Signer $signer, string $key): string
+    {
+        return $this->app->jwt->getBuilder()->issuedBy($issuer)->permittedFor($audience)->getToken($signer, InMemory::plainText($key))->toString();
+    }
+
+    /**
+     * Whether the filter hands the token over to the login, with the settings of {{luya\admin\traits\AdminRestBehaviorTrait}}.
+     */
+    private function isAccepted(string $token): bool
+    {
+        $accepted = false;
+        $filter = new JwtHttpBearerAuth(['throwException' => false, 'auth' => function () use (&$accepted) {
+            $accepted = true;
+        }]);
+        $this->app->request->headers->set('Authorization', 'Bearer ' . $token);
+        $filter->authenticate($this->app->adminuser, $this->app->request, $this->app->response);
+
+        return $accepted;
     }
 
     public function testUserModelAuth()

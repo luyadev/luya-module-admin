@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 env:
   DEFAULT_COMPOSER_FLAGS: "--prefer-dist --no-interaction"
-  # twig 1 and lcobucci/jwt 4 have advisories and no fixed version for this line. Only for these tests.
+  # twig 1 and lcobucci/jwt 4 (PHP 8.0 and 8.1) have advisories and no fixed version. The job new-installation has the check on.
   COMPOSER_POLICY_ADVISORIES_BLOCK: "0"
   CC_TEST_REPORTER_ID: c8387c181b15919319ac86be13d5e5022ec09aed1b8460572a793431080a52e3
 jobs:
@@ -76,6 +76,42 @@ jobs:
           with:
               commit_message: Apply php-cs-fixer changes
 
+  ## NEW INSTALLATION
+  new-installation:
+    name: New installation on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_POLICY_ADVISORIES_BLOCK: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        # 8.0 and 8.1 need the exception described in UPGRADE.md
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Install PHP
+        uses: shivammathur/setup-php@2.37.1
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve the packages like a new site, without the development tools
+        run: |
+          jq 'del(.["require-dev"], .config.platform) | .require["luyadev/luya-module-cms"] = "^5.1.3"' composer.json > site.json
+          mv site.json composer.json
+          composer update --no-install --no-interaction
+
+      - name: Check the version of lcobucci/jwt and the security advisories
+        run: |
+          version=$(jq -r '.packages[] | select(.name == "lcobucci/jwt").version' composer.lock)
+          echo "lcobucci/jwt $version"
+          [[ "$version" == 5.* ]]
+          composer audit --locked --abandoned=report
+
   ## PHP UNIT
   phpunit:
     name: PHP ${{ matrix.php }} on ${{ matrix.os }}
@@ -110,9 +146,20 @@ jobs:
           ini-values: date.timezone='UTC',error_reporting=E_ALL,display_errors=On
           coverage: xdebug
 
+      ## composer.json pins PHP 8.0, here every PHP version gets the packages a site gets with it
+      - name: Use the packages for this PHP version
+        run: composer config --unset platform.php
+
       ## install composer
       - name: Install dependencies
         run: bash .github/install.sh $DEFAULT_COMPOSER_FLAGS
+
+      ## the tests have to run with both major versions
+      - name: Check the version of lcobucci/jwt
+        run: |
+          version=$(jq -r '.packages[] | select(.name == "lcobucci/jwt").version' composer.lock)
+          echo "lcobucci/jwt $version"
+          case ${{ matrix.php }} in 8.0|8.1) [[ "$version" == 4.* ]] ;; *) [[ "$version" == 5.* ]] ;; esac
 
       ## inject database
       - name: Setup database
