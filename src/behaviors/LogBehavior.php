@@ -3,6 +3,7 @@
 namespace luya\admin\behaviors;
 
 use luya\admin\models\NgrestLog;
+use luya\admin\models\User;
 use Yii;
 use yii\base\Behavior;
 use yii\db\ActiveRecord;
@@ -34,16 +35,21 @@ class LogBehavior extends Behavior
     }
 
     /**
-     * The value to transform to json.
+     * The values of the given model as json, without the login fields of an account.
      *
-     * @param string|array $array
+     * @param ActiveRecord $model
+     * @param array $values
      * @return string
      */
-    private function toJson($array)
+    private function toJson($model, array $values)
     {
-        $array = (array) $array;
+        if ($model instanceof User) {
+            $values = array_diff_key($values, array_flip($model::loginFields()));
+        } elseif (in_array($model::tableName(), NgrestLog::accountTables($model::getDb()), true)) {
+            $values = array_diff_key($values, array_flip(User::loginFields()));
+        }
 
-        return Json::encode($array);
+        return Json::encode($values);
     }
 
     /**
@@ -94,7 +100,7 @@ class LogBehavior extends Behavior
                 'is_insert' => false,
                 'is_update' => false,
                 'is_delete' => true,
-                'attributes_json' => $this->toJson($event->sender->getAttributes()),
+                'attributes_json' => $this->toJson($event->sender, $event->sender->getAttributes()),
                 'table_name' => $event->sender->tableName(),
                 'pk_value' => implode("-", $event->sender->getPrimaryKey(true)),
             ];
@@ -118,7 +124,7 @@ class LogBehavior extends Behavior
                 'api' => $this->api,
                 'is_insert' => true,
                 'is_update' => false,
-                'attributes_json' => $this->toJson($event->sender->getAttributes()),
+                'attributes_json' => $this->toJson($event->sender, $event->sender->getAttributes()),
                 'attributes_diff_json' => null,
                 'table_name' => $event->sender->tableName(),
                 'pk_value' => implode("-", $event->sender->getPrimaryKey(true)),
@@ -143,8 +149,8 @@ class LogBehavior extends Behavior
                 'api' => $this->api,
                 'is_insert' => false,
                 'is_update' => true,
-                'attributes_json' => $this->toJson($event->sender->getAttributes()),
-                'attributes_diff_json' => $this->toJson($event->changedAttributes),
+                'attributes_json' => $this->toJson($event->sender, $event->sender->getAttributes()),
+                'attributes_diff_json' => $this->toJson($event->sender, $event->changedAttributes),
                 'table_name' => $event->sender->tableName(),
                 'pk_value' => implode("-", $event->sender->getPrimaryKey(true)),
             ];

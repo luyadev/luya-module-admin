@@ -2,6 +2,8 @@
 
 namespace luya\admin\commands;
 
+use luya\admin\models\NgrestLog;
+use luya\admin\models\User;
 use luya\console\Command;
 use Yii;
 
@@ -47,6 +49,12 @@ use Yii;
  *
  *```sh
  * ./vendor/bin/luya admin/log/cleanup admin_ngrest_log --dry-run --rows=2000 --years=2 --interactive=0
+ * ```
+ *
+ * To remove the login fields of accounts from entries of earlier versions, use
+ *
+ *```sh
+ * ./vendor/bin/luya admin/log/login-fields [userClass]
  * ```
  *
  * @author Rochdi Bazine <rochdi80tn@gmail.com>
@@ -116,6 +124,30 @@ class LogController extends Command
                 $this->doClean($logTableName, $timestampField);
             }
         }
+    }
+
+    /**
+     * Remove passwords, tokens and two-factor secrets of accounts from log entries stored by versions before 5.0.9.
+     *
+     * The update does this once. Run it again if the earlier version was still in use during the update, or after an older database was loaded.
+     *
+     * @param string $userClass Your own user class, if it has another table, another API or more login fields than {{luya\admin\models\User}}. Only its entries are cleaned then.
+     * @since 5.0.9
+     */
+    public function actionLoginFields($userClass = User::class)
+    {
+        if (!is_a($userClass, User::class, true)) {
+            return $this->outputError("$userClass is not a class which extends " . User::class . '.');
+        }
+
+        [$changed, $left] = NgrestLog::removeLoginFields(null, $userClass);
+        $this->outputSuccess("$changed log entries changed.");
+
+        if ($left) {
+            return $this->outputError("These values could not be read or changed and stay as they are. They may still hold a login field, delete the entries if you do not need them (ID and column):\n" . implode("\n", $left));
+        }
+
+        return self::EXIT_CODE_NORMAL;
     }
 
     /**
