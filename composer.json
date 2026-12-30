@@ -34,7 +34,8 @@
         "yiisoft/yii2-queue": "^2.3.6",
         "flowjs/flow-php-server": "^1.0",
         "bizley/jwt": "^4.2",
-        "robthree/twofactorauth": "^1.7"
+        "robthree/twofactorauth": "^1.7",
+        "chillerlan/php-qrcode": "^5.0"
     },
     "conflict": {
         "luyadev/luya-module-cms": "<5.1.3"

@@ -2,6 +2,18 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 6.0.5
+
+```sh
+composer update luyadev/luya-module-admin
+```
+
+There are no migrations and no new permissions. Composer also installs the small package `chillerlan/php-qrcode`, which needs no image extension. Verify in `composer.lock` that you have admin 5.0.10 or later on 5.x, or 6.0.5 or later on 6.x. If you are upgrading from an earlier version than 5.0.9 or 6.0.4, first follow the notes of the versions below.
+
+**Set up two-factor authentication again.** Until now the QR code came from the outside service api.qrserver.com, which received the secret behind the codes. We know of no misuse, and nobody can sign in with the secret alone, the password is still needed. Whoever set up two-factor authentication before should still set it up anew after the update: open the preferences, remove two-factor authentication, scan the new QR code and write down the new backup code. Then delete the old entry in the app.
+
+The update does not change existing setups, the old codes work until then. The setup address in the QR code is the same as before. If you build the page for the preferences yourself, `twoFa.qrcode` in the answer of `admin/api-admin-user/session` is now an SVG instead of a PNG, still as a `data:` address, and `null` if the site title is too long for a QR code.
+
 ## 6.0.4
 
 Update the admin module to 5.0.9 or later on 5.x, or 6.0.4 or later on 6.x. If you are upgrading from an earlier version than 5.0.8 or 6.0.3, first follow the notes of the versions below. Use your existing lock file. Omit `luyadev/luya-module-cms` on sites without CMS.

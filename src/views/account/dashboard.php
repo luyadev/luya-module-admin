@@ -104,8 +104,9 @@ use luya\admin\Module;
          </div>
          <div ng-show="!twoFa.enabled">
             <form ng-submit="registerTwoFa()">
-                <p class="lead d-flex align-items-center"><span class="badge badge-pill badge-primary mr-2">1</span> <?= Module::t('settings_2fa_step1'); ?></p>
-                <p><img ng-src="{{twoFa.qrcode}}" class="img-fluid" /></p>
+                <p class="lead d-flex align-items-center"><span class="badge badge-pill badge-primary mr-2">1</span> <span ng-if="twoFa.qrcode"><?= Module::t('settings_2fa_step1'); ?></span><span ng-if="!twoFa.qrcode"><?= Module::t('settings_2fa_secret'); ?></span></p>
+                <p ng-if="twoFa.qrcode"><img ng-src="{{twoFa.qrcode}}" width="200" class="img-fluid" alt="<?= Module::t('settings_2fa_step1'); ?>" /></p>
+                <p><span ng-if="twoFa.qrcode"><?= Module::t('settings_2fa_secret'); ?>:</span> <code>{{twoFa.secret}}</code></p>
                 <p class="lead d-flex align-items-center"><span class="badge badge-pill badge-primary mr-2">2</span> <?= Module::t('settings_2fa_step2'); ?></p>
                 <?= Angular::text('twoFa.verification', Module::t('settings_2fa_verify_code_label'))->hint(Module::t('settings_2fa_verify_code_hint')); ?>
                 <button class="btn btn-save btn-icon" type="submit"><?= Module::t('layout_rightbar_savebtn'); ?></button>

@@ -2,6 +2,8 @@
 
 namespace luya\admin\apis;
 
+use chillerlan\QRCode\QRCode;
+use chillerlan\QRCode\QRCodeException;
 use luya\admin\helpers\Token;
 use luya\admin\models\User;
 use luya\admin\models\UserChangePassword;
@@ -43,7 +45,13 @@ class UserController extends Api
         if (!$user->login_2fa_enabled) {
             $tfa = new TwoFactorAuth(Yii::$app->siteTitle);
             $secret = $tfa->createSecret();
-            $qrcode = $tfa->getQRCodeImageAsDataUri(Yii::$app->siteTitle, $secret);
+            // Drawn here: the picture of the library comes from an outside service, which would receive the secret.
+            try {
+                $qrcode = (new QRCode())->render($tfa->getQRText(Yii::$app->siteTitle, $secret));
+            } catch (QRCodeException) {
+                // The site title is too long for a QR code, the secret can still be typed by hand.
+            }
+            Yii::$app->response->headers->set('Cache-Control', 'no-store');
         }
 
         $session = [

@@ -454,6 +454,7 @@ return [
     'settings_2fa_backup_code_hint' => 'Simpan Kode Cadangan {{twoFaBackupCode}} pada tempat aman, tidak dapat ditampilkan kembali.',
     'settings_2fa_success' => 'two-factor authentication berhasil di set.',
     'settings_2fa_step1' => 'Pindai QR code',
+    'settings_2fa_secret' => 'Kunci untuk dimasukkan manual di aplikasi',
     'settings_2fa_step2' => 'Masukan kode dari app',
     'settings_2fa_modal_pretext' => 'Kode cadangan berikut dapat digunakan jika Anda tidak memiliki akses ke aplikasi pengautentikasi:',
     'settings_2fa_modal_after' => 'kodenya hanya akan ditampilkan sekali dan tidak dapat diambil lagi nanti. Mohon tuliskan dan simpan di tempat yang aman.',
