@@ -20,6 +20,11 @@ use yii\db\Expression;
 class NgRestActiveQuery extends ActiveQuery
 {
     /**
+     * @var integer Number of the next parameter of {{jsonArrayWhere()}}, so several calls in one query have different names.
+     */
+    private static $jsonArrayWhereParam = 0;
+
+    /**
      * Very basic where condition for i18n fields which use mysql's JSON_EXTRACT function.
      *
      * This method allows very basic where condition for NgRest model fiels which are cased as {{luya\admin\ngrest\base\NgRestModel::$i18n}}.
@@ -64,6 +69,8 @@ class NgRestActiveQuery extends ActiveQuery
      *
      * > Keep in mind this only works with mysql version 5.7 and above.
      *
+     * `$field` and `$key` go into the query as they are. Only use fixed names, never a value from a request.
+     *
      * @param string $operator The operator to compare the value
      * @param string $field The field which contains the json data
      * @param string $key The key inside the json object to compare
@@ -90,6 +97,8 @@ class NgRestActiveQuery extends ActiveQuery
      * {'de': 'foobar', 'en' : 'foobar'}
      * ```
      *
+     * `$field`, `$key` and `$direction` go into the query as they are. Only use fixed names, never a value from a request.
+     *
      * @param string $field The field name (attribute) which contains the json
      * @param string $key The json key inside the json object to sort after
      * @param string $direction Either `desc` or `asc`
@@ -106,22 +115,28 @@ class NgRestActiveQuery extends ActiveQuery
      * Where condition for a field inside an array.
      *
      * ```
-     * jsonWhere(['json_values', 'key', 'value']);
+     * ->jsonArrayWhere('json_values', 'key', 1)
+     * ->jsonArrayWhere('json_values', 'key', Json::encode('value'))
      * ```
      *
      * Assuming you have a json value in the field `json_values` stored as array with obejcts, for example `[{"key":"value"}, {"key":"value2"}]`.
      *
      * > Keep in mind this only works with mysql version 5.7 and above.
      *
+     * `$field` and `$key` go into the query as they are. Only use fixed names, never a value from a request.
+     *
      * @param string $field The field which contains the json data
      * @param string $key The key inside the json array object
-     * @param string|integer $value The value to compare against the key
+     * @param string|integer $value The value to compare against the key, as JSON: a number as it is, a word in double quotes. It is bound as a parameter.
      * @return NgRestActiveQuery
      * @since 2.1.0
      */
     public function jsonArrayWhere($field, $key, $value)
     {
-        return $this->andWhere(['>', "JSON_CONTAINS(JSON_EXTRACT({$field}, \"$[*].{$key}\"), \"{$value}\")", 0]);
+        $param = ':jsonArrayWhere' . self::$jsonArrayWhereParam++;
+
+        // MySQL does not accept a bound integer as JSON
+        return $this->andWhere(['>', new Expression("JSON_CONTAINS(JSON_EXTRACT({$field}, \"$[*].{$key}\"), {$param})", [$param => (string) $value]), 0]);
     }
 
     /**

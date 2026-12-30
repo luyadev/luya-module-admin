@@ -2,6 +2,21 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 6.0.6
+
+```sh
+composer update luyadev/luya-module-admin
+```
+
+There are no migrations and no new permissions. If you are upgrading from an earlier version than 6.0.5, first follow the notes of the versions below.
+
+**Only if your own code searches for a word with `jsonArrayWhere()`:** the value is bound as a parameter now. Remove the backslashes before the quotes, or use `Json::encode()`. Otherwise MySQL reports an error, and **MariaDB finds nothing without an error**. Numbers stay as they are.
+
+```diff
+- $query->jsonArrayWhere('field', 'key', '\"word\"');
++ $query->jsonArrayWhere('field', 'key', '"word"');
+```
+
 ## 6.0.5
 
 ```sh

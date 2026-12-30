@@ -9,6 +9,8 @@ use luya\admin\models\TagRelation;
 use luya\admin\models\User;
 use luya\admin\ngrest\base\NgRestActiveQuery;
 use luya\testsuite\fixtures\NgRestModelFixture;
+use yii\db\Connection;
+use yii\helpers\Json;
 
 class NgRestActiveQueryTest extends AdminModelTestCase
 {
@@ -33,11 +35,56 @@ class NgRestActiveQueryTest extends AdminModelTestCase
         ]);
 
         $query = new NgRestActiveQuery(User::class);
-        $this->assertSame([
-            '>',
-            'JSON_CONTAINS(JSON_EXTRACT(jsonfield, "$[*].key"), "value")',
-            0
-        ], $query->jsonArrayWhere('jsonfield', 'key', 'value')->where);
+        [$operator, $column, $value] = $query->jsonArrayWhere('jsonfield', 'key', 'value')->where;
+        $param = key($column->params);
+
+        $this->assertSame(['>', 0], [$operator, $value]);
+        $this->assertSame([$param => 'value'], $column->params);
+        $this->assertSame('JSON_CONTAINS(JSON_EXTRACT(jsonfield, "$[*].key"), ' . $param . ')', $column->expression);
+    }
+
+    /**
+     * @dataProvider emulatePrepareProvider
+     */
+    public function testJsonArrayWhereRows(bool $emulatePrepare)
+    {
+        $db = new Connection(['dsn' => DB_DSN, 'username' => DB_USER, 'password' => DB_PASS, 'charset' => 'utf8mb4', 'emulatePrepare' => $emulatePrepare]);
+        $db->createCommand('CREATE TEMPORARY TABLE test_shelf (id INT PRIMARY KEY, books TEXT) CHARACTER SET utf8mb4')->execute();
+        $db->createCommand('CREATE TEMPORARY TABLE test_room (id INT PRIMARY KEY, shelf_id INT, doors TEXT) CHARACTER SET utf8mb4')->execute();
+        $db->createCommand()->batchInsert('test_shelf', ['id', 'books'], [
+            [1, '[{"size":1,"title":"red"},{"size":2,"title":"Children\'s books"}]'],
+            [2, '[{"size":2,"title":"red"}]'],
+            [3, '[{"size":12,"title":"grün"}]'],
+            [4, '[]'],
+        ])->execute();
+        $db->createCommand()->batchInsert('test_room', ['id', 'shelf_id', 'doors'], [
+            [1, 1, '[{"size":1}]'],
+            [2, 2, '[{"size":2}]'],
+            [3, 3, '[{"size":2}]'],
+        ])->execute();
+        $shelves = fn () => (new NgRestActiveQuery(User::class))->select('id')->from('test_shelf')->orderBy('id');
+        $ids = fn ($query) => array_map('intval', $query->column($db));
+
+        // numbers
+        $this->assertSame([1, 2], $ids($shelves()->jsonArrayWhere('books', 'size', 2)));
+        $this->assertSame([1, 2], $ids($shelves()->jsonArrayWhere('books', 'size', '2')));
+        $this->assertSame([3], $ids($shelves()->jsonArrayWhere('books', 'size', 12)));
+        $this->assertSame([], $ids($shelves()->jsonArrayWhere('books', 'size', 5)));
+        // words
+        $this->assertSame([1, 2], $ids($shelves()->jsonArrayWhere('books', 'title', '"red"')));
+        $this->assertSame([1], $ids($shelves()->jsonArrayWhere('books', 'title', Json::encode("Children's books"))));
+        $this->assertSame([3], $ids($shelves()->jsonArrayWhere('books', 'title', Json::encode('grün'))));
+        // two calls in one query
+        $this->assertSame([1], $ids($shelves()->jsonArrayWhere('books', 'size', 1)->jsonArrayWhere('books', 'title', '"red"')));
+        // a subquery, with a query class of its own as a model may have it
+        $rooms = (new class (User::class) extends NgRestActiveQuery {
+        })->select('shelf_id')->from('test_room')->jsonArrayWhere('doors', 'size', 2);
+        $this->assertSame([2], $ids($shelves()->jsonArrayWhere('books', 'title', '"red"')->andWhere(['id' => $rooms])));
+    }
+
+    public function emulatePrepareProvider(): array
+    {
+        return ['emulated' => [true], 'native' => [false]];
     }
 
     public function testI18nWhere()
