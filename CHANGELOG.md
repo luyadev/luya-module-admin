@@ -9,6 +9,7 @@ In order to read more about upgrading and BC breaks have a look at the [UPGRADE 
 
 + `bizley/jwt` 4 is allowed next to version 3. With Composer 2.9 or newer, new installations and a full `composer update` work again on PHP 8.2 to 8.5. PHP 8.0 and 8.1 need an exception.
 + The versions of `lcobucci/jwt` 5 with known security advisories (before 5.6.3, and 5.7.0) can not be installed together with this version. Version 4 is still allowed, for PHP 8.0 and 8.1.
++ Bind the value in `NgRestActiveQuery::jsonArrayWhere()`. Code which put backslashes before the quotes of a word has to remove them, see the [UPGRADE document](UPGRADE.md).
 
 ## 5.0.10 (31. December 2026)
 

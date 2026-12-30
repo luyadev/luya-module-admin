@@ -4,7 +4,7 @@ This document will help you upgrading from a LUYA admin module version into anot
 
 ## 5.1.0
 
-**Only sites with own code for the `jwt` component have to change something.** The classes of LUYA and the tokens they create stay the same, therefore this is a minor release. The packages behind them change to a new major version: `bizley/jwt` from 3 to 4 and `lcobucci/jwt` from 4 to 5. LUYA can not promise that code which uses these packages directly still works, for example a class which extends `luya\admin\components\Jwt` and builds its own tokens.
+**Only sites with own code for the `jwt` component, or with own code which searches for a word with `jsonArrayWhere()`, have to change something.** The classes of LUYA and the tokens they create stay the same, therefore this is a minor release. The packages behind them change to a new major version: `bizley/jwt` from 3 to 4 and `lcobucci/jwt` from 4 to 5. LUYA can not promise that code which uses these packages directly still works, for example a class which extends `luya\admin\components\Jwt` and builds its own tokens.
 
 **If you skip versions,** the notes of every version in between still apply, also if you update in one step. From a version before 5.0.10: everybody sets up two-factor authentication again. From a version before 5.0.9: there are migrations, their order matters, and everybody is signed out. The step from 5.0.10 to 5.1.0 itself has no migrations and no new permissions.
 
@@ -38,6 +38,13 @@ Check these points in your own code:
 + **Tokens with a `crit` header** are refused.
 
 If you need more time for your code, stay on the earlier packages with `composer require bizley/jwt:^3.4` and the exception below.
+
+**Only if your own code searches for a word with `jsonArrayWhere()`:** the value is bound as a parameter now. Remove the backslashes before the quotes, or use `Json::encode()`. Otherwise MySQL reports an error, and **MariaDB finds nothing without an error**. Numbers stay as they are.
+
+```diff
+- $query->jsonArrayWhere('field', 'key', '\"word\"');
++ $query->jsonArrayWhere('field', 'key', '"word"');
+```
 
 ### PHP 8.0 and 8.1
 
