@@ -53,6 +53,16 @@ final class UserLogin extends ActiveRecord
     }
 
     /**
+     * @inheritdoc
+     */
+    public function fields()
+    {
+        $fields = parent::fields();
+        unset($fields['auth_token']);
+        return $fields;
+    }
+
+    /**
      * Get user relation.
      *
      * @return \yii\db\ActiveQuery

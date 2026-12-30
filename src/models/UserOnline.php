@@ -176,7 +176,6 @@ final class UserOnline extends ActiveRecord
             $return[] = [
                 'firstname' => $item->user->firstname,
                 'lastname' => $item->user->lastname,
-                'email' => $item->user->email,
                 'last_timestamp' => $item->last_timestamp,
                 'is_active' => ($inactiveSince >= (3 * 60)) ? false : true,
                 'inactive_since' => round(($inactiveSince / 60)).' min',

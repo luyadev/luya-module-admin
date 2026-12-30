@@ -69,7 +69,7 @@ class TimestampController extends RestController
             'locked' => UserOnline::find()
                 ->select(['user_id', 'lock_pk', 'lock_table', 'last_timestamp', 'firstname', 'lastname', 'admin_user.id'])
                 ->where(['!=', 'admin_user.id', $userId])
-                ->joinWith('user')
+                ->joinWith('user', false) // the join is enough, a loaded user would add all its columns
                 ->asArray()
                 ->all(),
         ];

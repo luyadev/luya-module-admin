@@ -67,6 +67,27 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
     public const USER_SETTING_NEWUSEREMAIL = 'newUserEmail';
 
     /**
+     * @var array The fields somebody could sign in with. They are never part of an API answer or of the change log.
+     * A user class of your own adds its fields with a constant of the same name, these here always stay in the list.
+     * @since 6.0.4
+     */
+    public const LOGIN_FIELDS = [
+        'password', 'password_salt', 'auth_token', 'cookie_token', 'secure_token', 'email_verification_token',
+        'password_verification_token', 'password_verification_token_timestamp', 'login_2fa_secret', 'login_2fa_backup_key',
+    ];
+
+    /**
+     * The fields of {{LOGIN_FIELDS}} in this class and in the current one.
+     *
+     * @return array
+     * @since 6.0.4
+     */
+    public static function loginFields()
+    {
+        return array_merge(self::LOGIN_FIELDS, static::LOGIN_FIELDS);
+    }
+
+    /**
      * @inheritdoc
      */
     public function init()
@@ -394,9 +415,7 @@ class User extends NgRestModel implements IdentityInterface, ChangePasswordInter
      */
     public function fields()
     {
-        $fields = parent::fields();
-        unset($fields['password'], $fields['password_salt'], $fields['auth_token'], $fields['is_deleted'], $fields['email_verification_token'], $fields['cookie_token'], $fields['secure_token'], $fields['settings']);
-        return $fields;
+        return array_diff_key(parent::fields(), array_flip(static::loginFields()), ['is_deleted' => true, 'settings' => true]);
     }
 
     /**
