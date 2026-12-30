@@ -454,6 +454,7 @@ return [
     'settings_2fa_backup_code_hint' => 'Tárolja a {{twoFaBackupCode}} biztonsági kódot biztonságos helyen, nem jelenik meg újra.',
     'settings_2fa_success' => 'A kétlépéses hitelesítés sikeresen lett beállítva.',
     'settings_2fa_step1' => 'A QR-kód beolvasása',
+    'settings_2fa_secret' => 'Kulcs a kézi megadáshoz az alkalmazásban',
     'settings_2fa_step2' => 'Írja be a kódot az alkalmazásból',
     'settings_2fa_modal_pretext' => 'A következő biztonsági kód használható abban az esetben, ha nincs hozzáférése a hitelesítő alkalmazáshoz:',
     'settings_2fa_modal_after' => 'Ez a kód csak egyszer jelenik meg, és később nem lehet letölteni. Kérem, írja le és tárolja biztonságos helyen.',

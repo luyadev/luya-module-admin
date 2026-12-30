@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 5.0.10 (in progress)
+
+> **Whoever set up two-factor authentication before this version should set it up again, see the [UPGRADE document](UPGRADE.md).**
+
++ The QR code to set up two-factor authentication is drawn by the admin itself. Before, the picture came from the outside service api.qrserver.com, which received the secret for it. The setup now works without internet access. New dependency: `chillerlan/php-qrcode`.
++ The page to set up two-factor authentication also shows the secret as text, to type it into the app by hand. The browser does not store the answer with the secret.
+
 ## 5.0.9 (31. December 2026)
 
 > **This release contains security fixes. It signs everybody out. Run the migrations and check the [UPGRADE document](UPGRADE.md) before deployment.**

@@ -454,6 +454,7 @@ return [
     'settings_2fa_backup_code_hint' => 'Store the backup code {{twoFaBackupCode}} in a safe place, it won\'t be displayed again.',
     'settings_2fa_success' => 'two-factor authentication was set up successfully.',
     'settings_2fa_step1' => 'Scan the QR code',
+    'settings_2fa_secret' => 'Key for manual entry in the app',
     'settings_2fa_step2' => 'Enter the code from the app',
     'settings_2fa_modal_pretext' => 'The following backup code can be used in case you have no access to the authenticator app:',
     'settings_2fa_modal_after' => 'This code will only be displayed once and can\'t be retrieved later. Please write it down and store it in a safe place.',

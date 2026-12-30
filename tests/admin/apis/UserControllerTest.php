@@ -3,8 +3,13 @@
 namespace luya\admin\tests\admin\apis;
 
 use admintests\AdminModelTestCase;
+use chillerlan\QRCode\Common\Mode;
+use chillerlan\QRCode\Data\QRMatrix;
+use chillerlan\QRCode\Decoder\BitMatrix;
+use chillerlan\QRCode\Decoder\ReedSolomonDecoder;
 use luya\admin\apis\UserController;
 use luya\admin\components\Auth;
+use luya\admin\controllers\AccountController;
 use luya\admin\models\User;
 use luya\admin\models\UserDevice;
 use luya\admin\Module;
@@ -82,6 +87,82 @@ class UserControllerTest extends AdminModelTestCase
             $this->assertArrayHasKey('devices', $data);
             $this->assertArrayHasKey('twoFa', $data);
         });
+    }
+
+    public function testTwoFactorPictureIsDrawnHere()
+    {
+        // An ASCII title, characters with a meaning in addresses and markup, and more than one byte per character.
+        foreach (['Made-up', 'Zoë & Söhne: "100 %" <b>#1?secret=x&issuer=y+z/\\</b>', "L'été 東京 🔐"] as $title) {
+            $this->app->siteTitle = $title;
+            $twoFa = $this->sessionAnswer()['twoFa'];
+
+            $this->assertMatchesRegularExpression('/^[A-Z2-7]{16}$/', $twoFa['secret']);
+            $this->assertStringStartsWith('data:image/svg+xml;base64,', $twoFa['qrcode']);
+            $svg = base64_decode(substr($twoFa['qrcode'], 26), true);
+            $this->assertStringNotContainsString('://', str_replace('http://www.w3.org/2000/svg', '', $svg));
+            $this->assertStringNotContainsString($twoFa['secret'], $svg);
+
+            // The same address as before, the email address of the account is not part of it.
+            $name = rawurlencode($title);
+            $this->assertSame("otpauth://totp/$name?secret={$twoFa['secret']}&issuer=$name&period=30&algorithm=SHA1&digits=6", $this->readQrCode($svg));
+        }
+    }
+
+    public function testTwoFactorSecretIsNotStoredByTheBrowser()
+    {
+        $this->sessionAnswer();
+        $this->assertSame('no-store', $this->app->response->headers->get('Cache-Control'));
+    }
+
+    public function testTwoFactorSecretCanBeTypedWithoutPicture()
+    {
+        // More than a QR code can hold: no picture, but the page works.
+        $this->app->siteTitle = str_repeat('ü', 600);
+        $twoFa = $this->sessionAnswer()['twoFa'];
+        $this->assertNull($twoFa['qrcode']);
+        $this->assertNotEmpty($twoFa['secret']);
+
+        $view = (new AccountController('account', $this->app->getModule('admin')))->renderPartial('dashboard');
+        $this->assertStringContainsString('{{twoFa.secret}}', $view);
+    }
+
+    private function sessionAnswer(): array
+    {
+        $data = [];
+        PermissionScope::run($this->app, function (PermissionScope $scope) use (&$data) {
+            new NgRestModelFixture(['modelClass' => UserDevice::class]);
+            $scope->createAndAllowApi('user');
+            $user = new UserController('user', $this->app->getModule('admin'));
+            $user->addActionPermission(Auth::CAN_VIEW, 'session');
+            $data = $scope->runControllerAction($user, 'session');
+        }, function (PermissionScope $config) {
+            $config->userFixtureData = ['title' => 1, 'email' => "o'neil+a&b=c@example.com"];
+        });
+
+        return $data;
+    }
+
+    /**
+     * Reads the modules of the picture with the decoder of a QR reader. Without searching a photo for the corners, so it never misses one by chance.
+     */
+    private function readQrCode(string $svg): string
+    {
+        $xml = simplexml_load_string($svg);
+        $border = 4;
+        $matrix = new BitMatrix((int) explode(' ', (string) $xml['viewBox'])[2] - 2 * $border);
+        foreach ($xml->path as $path) {
+            preg_match_all('/M(\d+) (\d+) h1 v1 h-1Z/', (string) $path['d'], $modules, PREG_SET_ORDER);
+            foreach ($modules as [, $x, $y]) {
+                $matrix->set($x - $border, $y - $border, (string) $path['fill'] === '#000', QRMatrix::M_DATA);
+            }
+        }
+
+        $codewords = $matrix->readCodewords();
+        $bits = (new ReedSolomonDecoder($matrix->getVersion(), $matrix->getEccLevel()))->decode($codewords);
+        $this->assertSame(Mode::BYTE, $bits->read(4));
+        $length = $bits->read($matrix->getVersion()->getVersionNumber() < 10 ? 8 : 16);
+
+        return implode('', array_map(fn () => chr($bits->read(8)), range(1, $length)));
     }
 
     public function testDeviceManager()

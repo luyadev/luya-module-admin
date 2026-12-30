@@ -453,6 +453,7 @@ return [
     'settings_2fa_backup_code_hint' => 'Guarde el código de seguridad {{twoFaBackupCode}} en un lugar seguro, no se volverá a mostrar de nuevo.',
     'settings_2fa_success' => 'la autenticación de dos factores se estableció con éxito.',
     'settings_2fa_step1' => 'Escanea el código QR',
+    'settings_2fa_secret' => 'Clave para introducir en la aplicación',
     'settings_2fa_step2' => 'Introduzca el código de la aplicación',
     'settings_2fa_modal_pretext' => 'El siguiente código de seguridad puede ser usado en caso de que no tengas acceso a la aplicación de autentificación:',
     'settings_2fa_modal_after' => 'Este código solo va a ser mostrado una vez y va a poder acceder a él más tarde. Por favor, escríbalo y guárdelo en un lugar seguro.',
