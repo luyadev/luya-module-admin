@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
+## 5.0.9 (in progress)
+
+> **This release contains security fixes. It signs everybody out. Run the migrations and check the [UPGRADE document](UPGRADE.md) before deployment.**
+
++ Security fix for account data in API answers. The ordinary answers of the admin APIs do not contain the login fields of other accounts anymore, see `luya\admin\models\User::LOGIN_FIELDS`. New in this list are `password_verification_token`, `password_verification_token_timestamp`, `login_2fa_secret` and `login_2fa_backup_key`. The records of a login (`luya\admin\models\UserLogin`) are returned without `auth_token`. Three places keep their purpose: setting up your own two-factor authentication, the overview window with the token of an API user, and the content sync with a registered machine.
++ Security fix for the list of online users and locked records. The list contains only names and activity, a locked record also the ID of the account, not the whole account.
++ The link to reset a password is stored as a hash. Links sent before the update stop working. The new password and the used link are stored together or not at all.
++ The model event log does not store the login fields of accounts anymore. A migration removes them from existing entries, the entries stay. The new command `./vendor/bin/luya admin/log/login-fields` does the same and reports entries it can not read or change.
++ The uploader of a file (`expand=user`) contains only the first and last name.
++ A user class of your own can add its login fields with a constant `LOGIN_FIELDS`.
++ A migration signs all users out, so they get a new token. API users keep their token.
+
 ## 5.0.8 (30. December 2026)
 
 > **This release contains security fixes. Custom modules may need small changes, check the [UPGRADE document](UPGRADE.md) before deployment. If installed, update `luyadev/luya-module-cms` to 5.1.3 or later together with this version.**
