@@ -123,7 +123,8 @@ class LoginController extends Controller
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $user = User::findByEmail($model->email);
             if ($user) {
-                $user->password_verification_token = Yii::$app->security->generateRandomString();
+                $token = Yii::$app->security->generateRandomString();
+                $user->password_verification_token = sha1($token);
                 $user->password_verification_token_timestamp = time() + $this->module->resetPasswordExpirationTime;
                 if ($user->update(true, ['password_verification_token_timestamp' , 'password_verification_token'])) {
                     // token and timestamp has been stored. send mail.
@@ -131,7 +132,7 @@ class LoginController extends Controller
                     $mail->layout = false; // ensure layout is disabled even when enabled in application config
                     $send = $mail
                         ->compose(Module::t('reset_email_subject'), User::generateResetEmail(
-                            Url::toRoute(['/admin/login/password-reset', 'token' => $user->password_verification_token, 'id' => $user->id], true),
+                            Url::toRoute(['/admin/login/password-reset', 'token' => $token, 'id' => $user->id], true),
                             Module::t('reset_email_subject'),
                             Module::t('reset_email_text')
                         ))
@@ -177,7 +178,7 @@ class LoginController extends Controller
             ['>=', 'password_verification_token_timestamp', time()]
         ])->one();
 
-        if (!$user || !Token::matches($user->password_verification_token, $token)) {
+        if (!$user || !Token::matchesSha1($user->password_verification_token, $token)) {
             Yii::$app->session->setFlash('invalid_reset_token');
             return $this->redirect('index');
         }
@@ -187,15 +188,20 @@ class LoginController extends Controller
         $model = new ResetPasswordChangeForm();
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
-            if ($user->changePassword($model->password)) {
+            // the new password and the used up link are stored together or not at all, and a link works for one request only
+            $transaction = User::getDb()->beginTransaction();
+            $isUsedUp = User::updateAll(
+                ['password_verification_token_timestamp' => null, 'password_verification_token' => null],
+                ['id' => $user->id, 'password_verification_token' => $user->password_verification_token]
+            );
+            if ($isUsedUp && $user->changePassword($model->password)) {
+                $transaction->commit();
                 Yii::$app->session->setFlash('reset_password_success');
-                $user->password_verification_token_timestamp = time();
-                $user->password_verification_token = Yii::$app->security->generateRandomString();
-                $user->save(true, ['password_verification_token_timestamp', 'password_verification_token']);
                 return $this->redirect('index');
-            } else {
-                $model->addErrors($user->getErrors());
             }
+
+            $transaction->rollBack();
+            $model->addErrors($user->getErrors());
         }
 
         return $this->render('password-reset', [
