@@ -2,6 +2,54 @@
 
 This document will help you upgrading from a LUYA admin module version into another. For more detailed informations about the breaking changes **click the issue detail link**, there you can examples of how to change your code.
 
+## 6.0.4
+
+Update the admin module to 5.0.9 or later on 5.x, or 6.0.4 or later on 6.x. If you are upgrading from an earlier version than 5.0.8 or 6.0.3, first follow the notes of the versions below. Use your existing lock file. Omit `luyadev/luya-module-cms` on sites without CMS.
+
+```sh
+composer update luyadev/luya-module-admin luyadev/luya-module-cms luyadev/luya-core:^2.3.4 yiisoft/yii2
+./vendor/bin/luya migrate
+```
+
+There are two migrations and no new permissions. The tables keep their columns.
+
++ **The model event log is cleaned.** Passwords, tokens and two-factor secrets of accounts are removed from the stored values, the entries and all other values stay. This runs in portions of 100 entries. Writing to the log may wait for a moment. A table with 500,000 entries took between 15 seconds and 2 minutes in our test. If it stops, run the migrations again.
++ **Everybody is signed out.** Tell your editors to save their work first. Password reset links sent before the update stop working. Two-factor authentication stays set up. **API users keep their token.**
+
+**Order of the update.** Run the migrations from one place only, not from several servers at the same time.
+
+1. If the site is on 5.0.8 or 6.0.3 and you can choose, switch the code first. This version works before its migrations have run.
+2. Wait until no request of the previous version is running anymore, on several servers until all of them have the new code.
+3. Run the migrations.
+
+If your deployment runs the migrations before it switches the code, the previous version may still write entries and sign people in. Run this command after the switch, and ask whoever signed in during that time to sign out and in again:
+
+```sh
+./vendor/bin/luya admin/log/login-fields
+```
+
+The command can be repeated at any time, also after you loaded an older database. If you go back to an earlier version, the problem is back as well. The two migrations do not run a second time by themselves: before you update again, delete the rows `m261230_100000_ngrest_log_login_fields` and `m261230_100100_sign_out_users` from the table `migration`.
+
+**Entries which can not be read or changed.** Very old or very long entries can be cut off in the database. They stay as they are, the update goes on. The same is true if the database refuses to change an entry. The migration and the command print the ID and the column of each. They may still hold a login field. If you do not need such an entry, delete it from `admin_ngrest_log`.
+
+**After the update,** if you have admin accounts of people you do not fully trust, or had them since version 3:
+
++ Everybody with an account, administrators first, changes the password and removes and sets up two-factor authentication again (Preferences).
++ Replace the tokens of API users if such people could open the model event log.
++ Check the list of users, groups and API users for changes nobody can explain.
++ Old database backups still contain the removed values.
+
+Check these points in your own modules:
+
++ **Fields of an account.** The answers for an account are smaller. `luya\admin\models\User::fields()` does not return `password_verification_token`, `password_verification_token_timestamp`, `login_2fa_secret` and `login_2fa_backup_key` anymore. `password`, `password_salt`, `auth_token`, `cookie_token`, `secure_token`, `email_verification_token`, `is_deleted` and `settings` were not returned before either. In PHP all of them are still available as attributes.
++ **Your own user class.** If it extends `User` and has login fields of its own, or returns one of them under another name, list these names in a constant `LOGIN_FIELDS`. The ones of `User` always stay in the list. If your class overrides `fields()`, remove `static::loginFields()` there too: a field you return under another name (an alias) is not recognised by itself. Then clean its older entries once: `./vendor/bin/luya admin/log/login-fields "app\models\User"`, with the name of your class. This only changes entries of its table, or of its API if an entry has no table name. If the table, the API or a field had another name before, run the command with a class which returns the old name in `tableName()` or `ngRestApiEndpoint()` or lists the old field in `LOGIN_FIELDS`.
++ **Login records.** `luya\admin\models\UserLogin::fields()` does not return `auth_token` anymore.
++ **Online list and locks.** In the answer of `api-admin-timestamp`, `useronline` has no `email` anymore, it holds `firstname`, `lastname`, `last_timestamp`, `is_active`, `inactive_since` and `lock_description`. The entries of `locked` have no `user` anymore, they hold `user_id`, `id`, `firstname`, `lastname`, `lock_pk`, `lock_table` and `last_timestamp`. `_locked.data` in the answer of `services` holds the same without `lock_table`.
++ **Uploader.** `expand=user` of a file returns only `firstname` and `lastname`, also when more is asked for.
++ **Model event log.** Entries of accounts (the table `admin_user` and classes which extend `User`) do not contain the login fields anymore. If your module has accounts of its own, for example of visitors, their entries are not changed. Do not log such fields, see `luya\admin\behaviors\LogBehavior`.
++ **Reset links.** `password_verification_token` contains the sha1 hash of the token in the link. Code which creates such links itself has to store the hash.
++ **Your own queries.** `joinWith('user')` or `with('user')` together with `asArray()` returns every column of the account. Use `joinWith('user', false)` and select the columns you need, or return the models.
+
 ## 6.0.3
 
 Update the admin module to 5.0.8 or later on 5.x, or 6.0.3 or later on 6.x. If you use the CMS module, update `luyadev/luya-module-cms` to 5.1.3 or later in the same step. Composer excludes older CMS versions because they cannot schedule visibility changes with this admin.
