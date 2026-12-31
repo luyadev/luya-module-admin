@@ -1,0 +1,44 @@
+# .github/workflows/new-installation.yml on master: GitHub runs a schedule only from the default branch.
+#
+# Green means: today a new site gets the newest published LUYA 5 and 6 with every PHP version below, and none of
+# the packages in its lock file has a security advisory that Packagist knows.
+# Green does not mean: LUYA works with these packages (nothing is installed or tested here), existing lock files are
+# free of advisories, or PHP 8.0 and 8.1 work (they need the exception in UPGRADE.md of LUYA admin 5).
+name: New installation
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  new-installation:
+    name: LUYA ${{ matrix.luya }} on PHP ${{ matrix.php }}, no advisories
+    runs-on: ubuntu-latest
+    env:
+      COMPOSER_POLICY_ADVISORIES_BLOCK: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        luya: ['5.0', '6.0']
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - name: Install PHP
+        uses: shivammathur/setup-php@2.37.1
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, intl
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve the packages like a new site
+        run: |
+          echo '{"repositories":[{"type":"composer","url":"https://asset-packagist.org"}]}' > composer.json
+          composer require --no-install --no-interaction 'luyadev/luya-module-admin:^${{ matrix.luya }}' 'luyadev/luya-module-cms:^5.1'
+
+      # Composer takes an older LUYA without a word if the newest one can not be installed
+      - name: Fail if it is not the newest LUYA
+        run: composer outdated --locked --direct --minor-only --strict
+
+      - name: Fail if a locked package has a security advisory
+        run: composer audit --locked --abandoned=report
