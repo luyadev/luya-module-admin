@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
-## 5.1.0 (in progress)
+## 5.1.0 (31. December 2026)
 
 > **Sites with own code for the `jwt` component have to check it before the update, see the [UPGRADE document](UPGRADE.md).** This is a minor release because the classes of LUYA and the tokens they create stay the same. The packages behind them change to a new major version, `bizley/jwt` 4 and `lcobucci/jwt` 5. Code which uses these packages directly can break.
 
