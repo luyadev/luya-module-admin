@@ -3,7 +3,7 @@
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 In order to read more about upgrading and BC breaks have a look at the [UPGRADE Document](UPGRADE.md).
 
-## 6.0.6 (in progress)
+## 6.0.6 (31. December 2026)
 
 + Bind the value in `NgRestActiveQuery::jsonArrayWhere()`. Code which put backslashes before the quotes of a word has to remove them, see the [UPGRADE document](UPGRADE.md).
 
